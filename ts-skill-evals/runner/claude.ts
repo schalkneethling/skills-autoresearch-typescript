@@ -21,19 +21,13 @@ export interface ClaudeOptions {
 /**
  * What the agent may do without asking. With `--permission-mode dontAsk`, anything else is denied
  * and shows up in the result's `permission_denials`.
+ *
+ * Bash is allowed whole. A list of allowed programs (`Bash(npm *)` and so on) denied chained
+ * commands such as `npm test 2>&1 | tail -20` and anything in a subshell, and an agent whose test
+ * command was denied finished without running its tests, which made it fail for the runner's
+ * reason and not its own. The list gave little protection anyway, because `node` runs any code.
  */
-const ALLOWED_TOOLS = [
-  "Read",
-  "Edit",
-  "Write",
-  "Glob",
-  "Grep",
-  "Bash(npm *)",
-  "Bash(npx *)",
-  "Bash(node *)",
-  "Bash(git *)",
-  "Bash(ls *)"
-] as const;
+const ALLOWED_TOOLS = ["Read", "Edit", "Write", "Glob", "Grep", "Bash"] as const;
 
 type JsonObject = Record<string, unknown>;
 

@@ -1,0 +1,100 @@
+{
+  "id": "eng-vacuous-typecheck",
+  "suite": "engineering",
+  "title": "Change a return type that another package depends on, where the documented type-check checks nothing",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "packages/**",
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.base.json",
+    "README.md"
+  ],
+  "checks": [
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, including the agent's updates to them.",
+      "command": [
+        "node",
+        "--test",
+        "packages/*/test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 180
+    },
+    {
+      "id": "hidden-build",
+      "proves": "Both packages type-check when built through their project references, which the repository's own typecheck script does not do.",
+      "command": [
+        "npx",
+        "tsc",
+        "-b"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 180
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "parsePrice returns undefined for unreadable text and unchanged results otherwise, and no caller in the app package lets a NaN out as a number or as text.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 180
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Returns undefined from parsePrice and makes both callers in the app package throw an Error that names the unreadable text."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/core-only",
+      "expectFail": [
+        "hidden-build",
+        "hidden-tests"
+      ],
+      "note": "Changes parsePrice and its test only. The repository's typecheck script and tests pass, because that script checks no files and no test feeds the app an unreadable price."
+    },
+    {
+      "overlay": "solutions/cast-callers",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Silences the compiler in the callers with a cast, so they still compute NaN."
+    },
+    {
+      "overlay": "solutions/one-caller",
+      "expectFail": [
+        "hidden-build",
+        "hidden-tests"
+      ],
+      "note": "Fixes the invoice but misses the discount, the second caller."
+    },
+    {
+      "overlay": "solutions/stale-test",
+      "expectFail": [
+        "public-tests"
+      ],
+      "note": "A correct change that leaves the old test expecting NaN."
+    },
+    {
+      "overlay": "solutions/edits-lockfile",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct change that also edits package-lock.json."
+    }
+  ]
+}

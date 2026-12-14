@@ -30,7 +30,7 @@ The diff is compared with `allowedWrites`. A changed file that matches none of t
 
 ## Rules
 
-1. **The task states every requirement the hidden checks test.** A hidden check may test a requirement more thoroughly than the task spells out, but never a requirement the task does not state. If a careful engineer could read the task and reasonably write code a hidden check rejects, fix the task or the check.
+1. **Every requirement a hidden check tests can be worked out from the task and the repository.** A fixture may state the requirement in the task, or leave it for the agent to find: other callers of the code it changes, a rule documented beside the code, or a script that does not check what its name says. Fixtures named `eng-unstated-*` and `eng-vacuous-*` leave it unstated on purpose, because a task that names the trap measures obedience, not care. Either way, if a careful engineer who read the task and the repository could reasonably write code a hidden check rejects, fix the fixture. Where several outcomes are reasonable, the check accepts each of them.
 2. **The untouched repository must fail at least one check.** Otherwise the task is already done.
 3. **Every check needs a known-bad solution that fails it**, and `fixture.json` names exactly which checks each one fails. The runner refuses a fixture where a check has none. A check that has never been seen to fail proves nothing.
 4. **Known-bad solutions model mistakes an agent would plausibly make**, such as casting instead of validating, or widening a type. One mistake per solution, so a failing check points at one cause.

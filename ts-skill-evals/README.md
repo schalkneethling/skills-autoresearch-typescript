@@ -62,16 +62,13 @@ Only Claude Code receives the token. The runner removes it from the environment 
 
 ## Not yet verified
 
-No signed-in agent run has happened yet, so these are untested:
+One signed-in run without a skill has happened (Haiku on `eng-external-json`, 14 December 2026). A run's detail counts its denied tool calls. Expect zero: a denied call can change what the agent does, so treat a run with denials as suspect before counting it.
 
-- that `--permission-mode dontAsk` with the allowed tools in `runner/claude.ts` lets the agent edit files and run `npm`, `npx` and `node` without stalling;
-- that skills in a workspace's `.claude/skills/` appear in the start-up report under `--setting-sources project`.
-
-The first signed-in run settles both: denied tool calls are counted in the run's detail, and a missing skill blocks the run.
+Still untested: that skills in a workspace's `.claude/skills/` appear in the start-up report under `--setting-sources project`. The first run with an arm settles it, because a missing skill blocks the run.
 
 ## Safety
 
-The agent runs on this machine with shell access limited to `npm`, `npx`, `node`, `git` and `ls`, but `node` can run any code. The tasks and repositories are ours, so the exposure is an agent mistake rather than hostile input. Run it in a container before pointing it at fixtures or skills you did not write.
+The agent runs on this machine with full shell access inside its workspace folder. An earlier list of allowed programs was dropped: it denied chained test commands, which made agents fail for the runner's reason, and it gave little protection because `node` can run any code. The tasks and repositories are ours, so the exposure is an agent mistake rather than hostile input. Run it in a container before pointing it at fixtures or skills you did not write.
 
 ## Adding a fixture
 

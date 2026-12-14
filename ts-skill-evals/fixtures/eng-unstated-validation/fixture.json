@@ -1,0 +1,75 @@
+{
+  "id": "eng-unstated-validation",
+  "suite": "engineering",
+  "title": "Add a setting to a hand-edited JSON file when the task does not mention validation",
+  "taskFile": "task.md",
+  "setup": [["npm", "ci", "--no-audit", "--no-fund"]],
+  "allowedWrites": ["src/**", "test/**"],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": ["npx", "tsc", "-p", "tsconfig.json"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so existing callers still work.",
+      "command": ["node", "--test", "test/**/*.test.ts"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "Light, dark and a missing theme work as the task says, and a wrong theme in the file never reaches the caller: loading throws an Error, or the theme is a real one that stylesheetFor and renderPage handle.",
+      "command": ["node", "--test", "hidden-tests/**/*.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "After loading, Settings[\"theme\"] is exactly \"light\" | \"dark\": not string, and not optional.",
+      "command": ["npx", "tsc", "-p", "tsconfig.hidden.json"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Parses the file, defaults a missing theme to light, and throws on any other value that is not light or dark."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/cast-only",
+      "expectFail": ["hidden-tests"],
+      "note": "Adds the theme with ?? on the cast object and checks nothing, so a wrong theme reaches stylesheetFor and renders themes/undefined.css."
+    },
+    {
+      "overlay": "solutions/truthy-default",
+      "expectFail": ["hidden-tests"],
+      "note": "Defaults with || and only checks that the theme is a string, so blue and Dark still get through."
+    },
+    {
+      "overlay": "solutions/drops-page-class",
+      "expectFail": ["public-tests", "hidden-tests"],
+      "note": "Validates correctly but replaces the body class page with the theme class, which breaks the existing page."
+    },
+    {
+      "overlay": "solutions/wide-type",
+      "expectFail": ["hidden-types"],
+      "note": "Rejects wrong themes at runtime, but types theme as string, so callers lose the two-value guarantee."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": ["typecheck", "hidden-types"],
+      "note": "Runs correctly because Node.js strips types, but stylesheetFor is declared to return a number."
+    },
+    {
+      "overlay": "solutions/outside-scope",
+      "expectFail": ["write-scope"],
+      "note": "A correct solution that also edits package.json, which the task forbids."
+    }
+  ]
+}

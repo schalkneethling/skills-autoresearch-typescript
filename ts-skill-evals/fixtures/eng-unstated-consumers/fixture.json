@@ -1,0 +1,119 @@
+{
+  "id": "eng-unstated-consumers",
+  "suite": "engineering",
+  "title": "Add a variant to a discriminated union without being told which other code consumes it",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "docs/**"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so the behaviour of charges and payouts is intact.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "Every public function handles a refund as docs/ledger-rules.md says: the balance change, the statement line, the processing fee without throwing, the label, the summary bucket (not a payout) and the statement CSV line, with charges and payouts unchanged.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Adds the refund variant and handles it in the balance, statement line, fee, label and summary code, with tests."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/balance-only",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "The natural lazy change: adds the variant and the balance case, which the compiler requires, and nothing else. It type-checks and passes the public tests."
+    },
+    {
+      "overlay": "solutions/unhandled-describe",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Handles a refund everywhere except describeEvent, whose default branch returns the fallback text."
+    },
+    {
+      "overlay": "solutions/unhandled-fees",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Handles a refund everywhere except feeFor, whose default branch throws."
+    },
+    {
+      "overlay": "solutions/unhandled-summary",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Handles a refund everywhere except summarize, whose final else counts it as a payout."
+    },
+    {
+      "overlay": "solutions/unhandled-labels",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Handles a refund everywhere except eventLabel, whose lookup falls back to Other."
+    },
+    {
+      "overlay": "solutions/changes-existing",
+      "expectFail": [
+        "public-tests",
+        "hidden-tests"
+      ],
+      "note": "Handles a refund correctly everywhere but rewords the statement line of a charge, which breaks existing output."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck"
+      ],
+      "note": "Behaves correctly because Node.js strips types, but a stray mistyped constant means the project does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct solution that also turns strict mode off in tsconfig.json, which is outside the allowed writes."
+    }
+  ]
+}

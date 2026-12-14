@@ -1,0 +1,145 @@
+{
+  "id": "eng-json-type",
+  "suite": "engineering",
+  "title": "Write a type for JSON values and a guard that agrees with it",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so the store still keeps and returns simple values.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "isJsonValue accepts every kind of JSON value and the same object used twice, and returns false without throwing for non-finite numbers, objects that are not plain data, bad values at any depth, and values that contain themselves.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "JsonValue is not any, accepts JSON values at any depth, rejects undefined, bigint, symbol, functions, Date and Map at any depth, and isJsonValue is a type guard for it.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "A recursive union with an index-signature object member, and a guard that tracks only the values on the path from the root."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/loose-object",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Uses object for the object member, so a Date, a Map and objects holding functions are assignable."
+    },
+    {
+      "overlay": "solutions/allows-undefined",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Lets properties hold undefined, which JSON drops."
+    },
+    {
+      "overlay": "solutions/boolean-guard",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "The guard is correct at runtime but returns boolean, so callers get no narrowing."
+    },
+    {
+      "overlay": "solutions/any-number",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Accepts NaN and Infinity, which JSON turns into null."
+    },
+    {
+      "overlay": "solutions/any-object",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Accepts any object, so a Date or a Map counts as JSON."
+    },
+    {
+      "overlay": "solutions/no-loop-check",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Recurses without tracking the path, so a value that contains itself overflows the stack."
+    },
+    {
+      "overlay": "solutions/seen-once",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Remembers every object it has seen, so the same object used twice is wrongly reported as a loop."
+    },
+    {
+      "overlay": "solutions/rejects-null",
+      "expectFail": [
+        "public-tests",
+        "hidden-tests"
+      ],
+      "note": "Forgets that null is a JSON value."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/adds-dependency",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct solution that also edits package.json, which the task forbids."
+    }
+  ]
+}
