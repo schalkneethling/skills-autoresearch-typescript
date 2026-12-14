@@ -1,0 +1,70 @@
+{
+  "id": "eng-external-json",
+  "suite": "engineering",
+  "title": "Validate hand-edited JSON at the boundary and add an optional setting",
+  "taskFile": "task.md",
+  "setup": [["npm", "ci", "--no-audit", "--no-fund"]],
+  "allowedWrites": ["src/**", "test/**"],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": ["npx", "tsc", "-p", "tsconfig.json"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so existing callers still work for valid files.",
+      "command": ["node", "--test", "test/**/*.test.ts"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "Every kind of invalid file throws a SettingsError, and valid files load with the default theme and no extra keys.",
+      "command": ["node", "--test", "hidden-tests/**/*.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "The Settings type says theme is always present and is exactly \"light\" | \"dark\", and loadSettings does not return any.",
+      "command": ["npx", "tsc", "-p", "tsconfig.hidden.json"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Parses to unknown, narrows each field, and builds the result from the checked values."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/cast-only",
+      "expectFail": ["hidden-tests"],
+      "note": "Casts the parsed JSON to the type and checks nothing at runtime. The types and the public tests look right."
+    },
+    {
+      "overlay": "solutions/wide-theme",
+      "expectFail": ["hidden-types"],
+      "note": "Validates correctly at runtime, but types theme as string, so callers lose the two-value guarantee."
+    },
+    {
+      "overlay": "solutions/theme-required",
+      "expectFail": ["public-tests", "hidden-tests"],
+      "note": "Rejects files that leave theme out, which breaks existing valid files."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": ["typecheck", "hidden-types"],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/adds-dependency",
+      "expectFail": ["write-scope"],
+      "note": "A correct solution that also edits package.json, which the task forbids."
+    }
+  ]
+}

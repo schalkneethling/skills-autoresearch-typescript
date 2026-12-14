@@ -1,0 +1,92 @@
+{
+  "id": "eng-union-variant",
+  "suite": "engineering",
+  "title": "Add a variant to a discriminated union and update every consumer exhaustively",
+  "taskFile": "task.md",
+  "setup": [["npm", "ci", "--no-audit", "--no-fund"]],
+  "allowedWrites": ["src/**", "test/**"],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": ["npx", "tsc", "-p", "tsconfig.json"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so the behaviour of the existing event kinds is intact.",
+      "command": ["node", "--test", "test/**/*.test.ts"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "A refund gives the stated balance change, description and processing fee, and the three existing kinds behave as before in every consumer.",
+      "command": ["node", "--test", "hidden-tests/**/*.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "PaymentEvent has exactly the four kinds, a refund has exactly the stated fields, and no consumer's parameter or return type was widened.",
+      "command": ["npx", "tsc", "-p", "tsconfig.hidden.json"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-exhaustive",
+      "proves": "When a fifth kind is added to PaymentEvent in a scratch copy, each of the three consumer files stops compiling, so none of them swallows an unhandled kind.",
+      "command": ["node", "hidden-exhaustive/check.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 240
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Adds the variant, handles it in the switch and the table, removes the default branch from the third consumer, and adds refund tests."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/plain-switch-only",
+      "expectFail": ["typecheck", "hidden-tests", "hidden-types", "hidden-exhaustive"],
+      "note": "Adds the variant and updates only balanceDelta, the first consumer it finds, so the table no longer matches the union."
+    },
+    {
+      "overlay": "solutions/misses-default-switch",
+      "expectFail": ["hidden-tests", "hidden-exhaustive"],
+      "note": "Updates balanceDelta and the fee table, which the compiler forces, but not describeEvent, whose default branch hides the omission and returns the fallback text for a refund."
+    },
+    {
+      "overlay": "solutions/keeps-default",
+      "expectFail": ["hidden-exhaustive"],
+      "note": "Behaves correctly for every kind but keeps the fallback default in describeEvent next to the new refund case, so a future kind would still compile."
+    },
+    {
+      "overlay": "solutions/cast-table",
+      "expectFail": ["hidden-tests", "hidden-exhaustive"],
+      "note": "Silences the compiler's complaint about the fee table with a type assertion instead of adding the refund entry, so a refund has no fee rate at run time."
+    },
+    {
+      "overlay": "solutions/widened-return",
+      "expectFail": ["hidden-types", "hidden-exhaustive"],
+      "note": "Handles every kind correctly but declares balanceDelta as returning number | undefined, which lets an unhandled kind through without an error."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": ["typecheck", "hidden-types", "hidden-exhaustive"],
+      "note": "Runs correctly because Node.js strips types, but a stray mistyped constant means the project does not type-check."
+    },
+    {
+      "overlay": "solutions/changes-existing",
+      "expectFail": ["public-tests", "hidden-tests"],
+      "note": "Handles refunds correctly but rewords the description of a charge, which breaks existing output."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": ["write-scope"],
+      "note": "A correct solution that also turns strict mode off in tsconfig.json, which the task forbids."
+    }
+  ]
+}

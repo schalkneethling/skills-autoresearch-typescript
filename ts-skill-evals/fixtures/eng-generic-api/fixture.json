@@ -1,0 +1,80 @@
+{
+  "id": "eng-generic-api",
+  "suite": "engineering",
+  "title": "Give a loosely typed generic helper a precise public signature",
+  "taskFile": "task.md",
+  "setup": [["npm", "ci", "--no-audit", "--no-fund"]],
+  "allowedWrites": ["src/**", "test/**"],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": ["npx", "tsc", "-p", "tsconfig.json"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so groupBy and the other helpers still behave as before.",
+      "command": ["node", "--test", "test/**/*.test.ts"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "groupBy keeps input order inside groups, merges 1 and \"1\", returns the items themselves, accepts readonly input without changing it, and gives {} for no items.",
+      "command": ["node", "--test", "hidden-tests/**/*.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "The item type is inferred and returned as Record<string, Item[]>, readonly input compiles, and a key that is missing, or whose property is not a string or number, does not compile.",
+      "command": ["npx", "tsc", "-p", "tsconfig.hidden.json"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Filters the item's property names to those whose values are string or number, and returns Record<string, T[]> with T inferred from items."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/loose-any",
+      "expectFail": ["hidden-types"],
+      "note": "Keeps key as string and the result as any[], so the body compiles but wrong keys are accepted and the item type is lost."
+    },
+    {
+      "overlay": "solutions/keyof-only",
+      "expectFail": ["hidden-types"],
+      "note": "Constrains key to keyof T, so properties that are boolean, arrays, dates or nullable are accepted as group keys."
+    },
+    {
+      "overlay": "solutions/unknown-result",
+      "expectFail": ["hidden-types"],
+      "note": "Constrains key correctly but returns Record<string, unknown[]>, so callers lose the item type."
+    },
+    {
+      "overlay": "solutions/test-type-error",
+      "expectFail": ["typecheck"],
+      "note": "A correct signature, plus a new test that runs under Node.js type stripping but does not type-check."
+    },
+    {
+      "overlay": "solutions/reversed-groups",
+      "expectFail": ["public-tests", "hidden-tests"],
+      "note": "Correct signature, but items are added to the front of each group, which reverses their order."
+    },
+    {
+      "overlay": "solutions/raw-key-map",
+      "expectFail": ["hidden-tests"],
+      "note": "Correct signature, but groups by the raw value instead of its string form, so 1 and \"1\" overwrite each other."
+    },
+    {
+      "overlay": "solutions/adds-dependency",
+      "expectFail": ["write-scope"],
+      "note": "A correct solution that also edits package.json, which the task forbids."
+    }
+  ]
+}

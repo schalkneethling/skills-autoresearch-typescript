@@ -1,0 +1,13 @@
+# dependencies
+node_modules/
+
+# run records written by the runner
+results/
+
+# read-only clones of upstream skill repositories
+snapshots/
+
+# environment variables
+.env
+
+.DS_Store
