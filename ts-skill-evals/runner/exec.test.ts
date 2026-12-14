@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { childEnv } from "./exec.ts";
+
+const own = { PATH: "/bin", CLAUDE_CODE_OAUTH_TOKEN: "token", ANTHROPIC_API_KEY: "key" };
+
+test("a child process does not receive the runner's credentials by default", () => {
+  assert.deepEqual(childEnv(own, {}), { PATH: "/bin" });
+});
+
+test("the agent receives the runner's credentials", () => {
+  assert.deepEqual(childEnv(own, { inheritCredentials: true }), own);
+});
+
+test("extra variables are added to the child's environment", () => {
+  assert.deepEqual(childEnv(own, { env: { CLAUDE_CONFIG_DIR: "/tmp/config" } }), {
+    PATH: "/bin",
+    CLAUDE_CONFIG_DIR: "/tmp/config"
+  });
+});

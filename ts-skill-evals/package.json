@@ -11,10 +11,14 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"runner/**/*.test.ts\"",
     "controls": "node runner/cli.ts controls",
-    "check": "npm run typecheck && npm test && npm run controls -- --all"
+    "check": "npm run typecheck && npm test && npm run controls -- --all",
+    "env:load": "varlock load",
+    "agent": "varlock run --inject vars -- node runner/cli.ts run"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "typescript": "7.0.2"
+    "@varlock/1password-plugin": "2.0.7",
+    "typescript": "7.0.2",
+    "varlock": "^1.26.0"
   }
 }

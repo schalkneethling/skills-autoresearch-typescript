@@ -1,3 +1,10 @@
 node_modules/
 results/
 .DS_Store
+
+# Varlock
+# Varlock recommends committing non-local .env.* files.
+# Review broader existing ignore rules before opting into that convention.
+!.env.schema
+.env.local
+.env.*.local

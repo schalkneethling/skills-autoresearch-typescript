@@ -177,6 +177,7 @@ async function baselineSkills(options: ClaudeOptions, configDir: string, cwd: st
     cwd,
     timeoutSeconds: 120,
     env: { CLAUDE_CONFIG_DIR: configDir },
+    inheritCredentials: true,
     input: "Reply with the single word: ok"
   });
   const { init, result } = parseStream(probe.stdout);
@@ -213,6 +214,7 @@ export function claudeAgent(options: ClaudeOptions): Agent {
             cwd: workspace,
             timeoutSeconds: options.timeoutSeconds,
             env: { CLAUDE_CONFIG_DIR: join(scratch, "run-config") },
+            inheritCredentials: true,
             input: task
           }
         );

@@ -17,6 +17,8 @@ export interface ExecOptions {
   timeoutSeconds: number;
   /** Extra environment variables, added to the runner's own. */
   env?: Readonly<Record<string, string>>;
+  /** Passes the runner's sign-in credentials to the program. Only the agent itself needs them. */
+  inheritCredentials?: boolean;
   /** Text written to the program's standard input. */
   input?: string;
 }
@@ -27,6 +29,24 @@ const MAX_CAPTURED_CHARS = 200_000;
 function keepEnd(current: string, chunk: string): string {
   const joined = current + chunk;
   return joined.length <= MAX_CAPTURED_CHARS ? joined : joined.slice(-MAX_CAPTURED_CHARS);
+}
+
+/** Sign-in credentials Claude Code reads from the environment. */
+export const CREDENTIAL_VARIABLES = ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"] as const;
+
+/**
+ * The environment a child process starts with. Fixture set-up and check commands run code the
+ * fixture supplies, so they do not receive the credentials the runner was started with.
+ */
+export function childEnv(
+  own: NodeJS.ProcessEnv,
+  options: Pick<ExecOptions, "env" | "inheritCredentials">
+): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...own };
+  if (options.inheritCredentials !== true) {
+    for (const name of CREDENTIAL_VARIABLES) delete env[name];
+  }
+  return { ...env, ...options.env };
 }
 
 /** Runs a command without a shell and always resolves; the result says what happened. */
@@ -41,7 +61,7 @@ export function exec(command: Command, options: ExecOptions): Promise<ExecResult
 
     const child = spawn(program, args, {
       cwd: options.cwd,
-      env: { ...process.env, ...options.env },
+      env: childEnv(process.env, options),
       shell: false,
       stdio: ["pipe", "pipe", "pipe"]
     });

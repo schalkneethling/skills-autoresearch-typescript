@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "profile": "minimal",
+  "integrations": [
+    "editorconfig",
+    "varlock"
+  ],
+  "files": [
+    ".editorconfig"
+  ],
+  "managedFiles": [
+    {
+      "path": ".editorconfig",
+      "hash": "3a15156"
+    }
+  ],
+  "aiArtifacts": [],
+  "aiWiring": [],
+  "gitignoreBlocks": [],
+  "packageScripts": {
+    "env:load": {
+      "owner": "calavera",
+      "calaveraValue": "varlock load"
+    }
+  }
+}

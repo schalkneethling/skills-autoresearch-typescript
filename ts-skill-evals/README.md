@@ -19,10 +19,10 @@ node runner/cli.ts controls eng-external-json
 Proves one fixture: the untouched repository must fail, the reference solution must pass, and each known-bad solution must fail exactly the checks it names.
 
 ```bash
-node runner/cli.ts run --all --model sonnet --max-budget-usd 1
+npm run agent -- --all --model sonnet --max-budget-usd 1
 ```
 
-Runs Claude Code on every fixture. **This spends money.** It prints the most it can spend before it starts. `--model` is required so a run never depends on a default. Other options: `--arm`, `--effort`, `--runs`, `--timeout-seconds`.
+Runs Claude Code on every fixture. The `agent` script wraps `node runner/cli.ts run` in `varlock run`, which reads the sign-in token from 1Password and sets it for that one command. **This spends money.** It prints the most it can spend before it starts. `--model` is required so a run never depends on a default. Other options: `--arm`, `--effort`, `--runs`, `--timeout-seconds`.
 
 ```bash
 node runner/cli.ts report
@@ -54,7 +54,11 @@ Your Claude Code configuration adds your output style, plugins and skills to eve
 
 The runner then reads what Claude Code reports at start-up and refuses the run as `blocked` unless the output style is the default, no MCP servers and only built-in plugins are loaded, and the only skills added are the arm's.
 
-An empty configuration directory is signed out, so the shell you start the runner from must carry credentials Claude Code accepts without a sign-in. `claude setup-token` creates a long-lived token for this; see Claude Code's authentication documentation for the environment variable that carries it. Without one, every run ends `blocked` with "Not logged in" and costs nothing.
+An empty configuration directory is signed out, so the runner needs a token in `CLAUDE_CODE_OAUTH_TOKEN`. `claude setup-token` creates one. The token lives in 1Password, and [.env.schema](.env.schema) names the item that holds it. [Varlock](https://varlock.dev) reads it through the 1Password desktop app, which asks you to approve, so the token is never written to a file or typed into a shell. This needs the `op` command-line tool and the desktop app's command-line integration turned on. Without a valid token, every run ends `blocked` with "Not logged in" and costs nothing.
+
+`npm run env:load` shows which variables load, with secret values redacted.
+
+Only Claude Code receives the token. The runner removes it from the environment of fixture set-up and check commands, because those run code a fixture supplies. The agent can still read it through its own `node` access, which is one more reason for the container under Safety.
 
 ## Not yet verified
 
