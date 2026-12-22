@@ -94,6 +94,10 @@ In a run, the runner scans the TypeScript files the change touched and records, 
 
 An arm is the guidance the agent has. `none` is the agent alone. Any other arm is a directory `arms/<name>/` whose files are copied into the repository before the base commit; skills go in `arms/<name>/.claude/skills/<skill>/SKILL.md`.
 
+### An arm that is not in this repository
+
+Some runs compared against an arm named `pstack-typescript`, which held three skills from the pstack plugin by Lauren Tan (MIT licensed). This repository does not include a copy. To recreate the arm, take `typescript-best-practices`, `principle-boundary-discipline` and `principle-type-system-discipline` from <https://github.com/cursor/plugins/tree/main/pstack/skills> at commit `f99500fad55ea7f3fd1e54fc392364c0762321bc`, put them in `arms/pstack-typescript/.claude/skills/`, and keep the plugin's `LICENSE` beside them. Then make two frontmatter changes so Claude Code picks the skills by description, as it does in the other arms: remove `disable-model-invocation: true` from all three, and remove `paths: ["**/*.ts", "**/*.tsx"]` from `typescript-best-practices`.
+
 ## Keeping your own Claude Code setup out of a run
 
 Your Claude Code configuration adds your output style, plugins and skills to every session, which would change what is being measured. Claude Code's `--safe-mode` does not remove them (tested on 2.1.346: the output style and plugins were still reported at start-up). So each run points `CLAUDE_CONFIG_DIR` at a new, empty directory.
