@@ -135,8 +135,6 @@ function firstOrder(orders: readonly Order[]): Order {
 
 `as` is acceptable in a small, named place that has just verified the value, like `toOrderId` above. `as const` is not a cast and is always fine.
 
-Sometimes the code just above has already made a fact true that the compiler cannot follow, such as an object built key by key in a loop, whose type depends on a generic parameter. Write one cast there, with a comment that says what makes it true. Do not write a type guard that re-checks what the surrounding code just built: its failing branch can never run, so it adds code and proves no more than the cast. If a static rule flags the cast, suppress it on that line and give that reason. A guard earns its place when the value comes from outside the function and could really be wrong.
-
 ## Working in a loosely typed codebase
 
 - Type the new code properly at its own surface: its parameters, return types and data shapes. Where it meets old code that hands you a plain `string`, convert at that seam with a guard or parser (`isPlan`, `toOrderId`) rather than widening your new types to match.
@@ -147,7 +145,7 @@ Sometimes the code just above has already made a fact true that the compiler can
 ## Self-check before finishing
 
 1. Run the project's type check (`tsc --noEmit` or its script) and its tests.
-2. If the project has static rules, run them (for ast-grep: `ast-grep scan`, with the project's config). Lines you added or edited must have no findings. Fix the code instead of silencing a rule. The one exception is the explained cast described above, where the surrounding code has already made the type true; every suppression needs a reason.
+2. If the project has static rules, run them (for ast-grep: `ast-grep scan`, with the project's config). Lines you added or edited must have no findings. Fix the code instead of silencing a rule; a suppression needs a reason.
 3. For each union you branch on, ask: if someone adds a case tomorrow, does every place that needs a decision fail to compile? Look for `default` branches and `?? fallback` lookups that would swallow it.
 4. For each new `string` or `number` parameter or field, ask whether only some values are valid, or whether it could be confused with another id. If so, use a union or a brand.
 5. Check that external data enters through a parser that takes `unknown`, not through `as`.
