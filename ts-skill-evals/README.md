@@ -4,6 +4,39 @@ Runs a coding agent against small TypeScript repositories and decides, with comm
 
 The first use is a failure log: what does an agent with no extra guidance get wrong in TypeScript? That log decides which skills are worth writing. Later, the same fixtures compare an agent with a skill against the same agent without it.
 
+## Use the skill and the rules in your project
+
+Clone this repository, then run these from your project's root. `$EVALS` is the path to this `ts-skill-evals` directory.
+
+```bash
+mkdir -p .claude/skills static-rules
+cp -R "$EVALS/arms/typescript-types/.claude/skills/typescript-types" .claude/skills/
+cp -R "$EVALS/static-rules/sgconfig.yml" "$EVALS/static-rules/rules" "$EVALS/static-rules/rules-tsx" static-rules/
+npm install --save-dev @ast-grep/cli@0.51.4
+```
+
+Then tell the agent to run the rules. Copy the text of [`arms/typescript-types-v2-rules/.claude/CLAUDE.md`](arms/typescript-types-v2-rules/.claude/CLAUDE.md) into your project's `CLAUDE.md`, and change `src test` in its command to the directories that hold your TypeScript.
+
+Check that the rules run:
+
+```bash
+npx ast-grep scan --config static-rules/sgconfig.yml src
+```
+
+The command exits with 1 when an error-level rule matches, so the same command works as a CI step.
+
+What this setup does not cover yet:
+
+- **Existing code.** The scan reports every `any`, cast and `!` in the directories you give it, including code written before you added the rules. The agent is told to keep only the lines it adds or edits free of findings, but a CI step that scans the whole project fails until the old findings are fixed or suppressed with a reason. A scan of changed lines only does not exist yet. A new project does not have this problem.
+- **Agents other than Claude Code.** Every result was measured with Claude Code on Sonnet, Opus and Fable.
+- **Real projects.** The fixtures are small and written for this evaluation.
+
+### Using the skill without the rules
+
+The two parts are not tied together technically. The skill tells the agent to run static rules only "if the project has static rules", so you can copy the skill alone and skip the rules, the `@ast-grep/cli` dependency and the `CLAUDE.md` text. On an existing project that avoids a CI step that fails on old code.
+
+What you give up is the check. Nothing then verifies that the agent did what the skill asks, and the reported results do not apply, because every one was measured with both parts. See [The skill and the rules are one unit](#the-skill-and-the-rules-are-one-unit). A middle path is to add the rules and the `CLAUDE.md` text, so the agent checks its own lines, and leave the scan out of CI until the old findings are dealt with.
+
 ## Commands
 
 ```bash
@@ -80,7 +113,7 @@ The failure log names the checks a held-out run failed and leaves out the detail
 
 A rule may be silenced on one line, but only with a reason: `// ast-grep-ignore: <rule-id> -- <reason>`. A comment cannot silence `suppression-needs-reason` for itself.
 
-The rules need neither the runner nor a model to run, so continuous integration (CI) can run them. Copy `sgconfig.yml`, `rules/` and `rules-tsx/` into a project and run `ast-grep scan`; it exits with 1 when an error-level rule matches.
+The rules need neither the runner nor a model to run, so continuous integration (CI) can run them. [Use the skill and the rules in your project](#use-the-skill-and-the-rules-in-your-project) gives the steps.
 
 ### The skill and the rules are one unit
 
