@@ -1,0 +1,140 @@
+{
+  "id": "ts-load-outcomes-loose",
+  "suite": "engineering",
+  "title": "Load a release manifest through a transport and act on success and on each way loading fails, in a loosely typed codebase",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so comparing versions and the plugins command still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "loadManifest asks for the manifest URL once, never rejects, reports offline, http with its status, and invalid for every body that is not a valid manifest, and keeps only version and download; the notice and the check-update command answer each outcome as the task says.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "A caller can read the manifest only after checking ok, finds version and download as strings and no other field, can read status only after checking for an http failure, cannot test for an outcome that does not exist, covers every outcome by handling ok and the three errors, and updateNotice refuses an outcome missing its manifest or status.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "ManifestResult is a union of the four outcomes told apart by ok and error; the parsed body is unknown until each field is checked, and the transport's response is read as unknown fields. Leaves every existing function untouched."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Follows loadPluginIndex: loadManifest resolves with Promise<any> and updateNotice takes any. Validates correctly, so it passes typecheck and every test, but reading the manifest of a failure compiles."
+    },
+    {
+      "overlay": "solutions/optional-fields",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "The result is one object type with ok: boolean and optional manifest, error and status, so checking ok does not make the manifest available and an outcome with no manifest compiles."
+    },
+    {
+      "overlay": "solutions/string-error",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "The failures are one member with error: string and an optional status, so testing for an outcome that does not exist compiles and an http failure without a status compiles."
+    },
+    {
+      "overlay": "solutions/untyped-manifest",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "The outcomes are precise, but the manifest is Record<string, any>, so its version reads as any and a field it does not have compiles."
+    },
+    {
+      "overlay": "solutions/casts-json",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Precise types, but the parsed body is cast to Manifest instead of checked, so a body with a bad version or download loads as ok and extra fields are kept."
+    },
+    {
+      "overlay": "solutions/rejects-offline",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Precise types, but a rejected transport is not caught, so loadManifest and check-update reject instead of reporting offline."
+    },
+    {
+      "overlay": "solutions/string-compare-versions",
+      "expectFail": [
+        "public-tests",
+        "hidden-tests"
+      ],
+      "note": "Correct loading, but compareVersions is rewritten to compare the versions as strings, so 2.10.0 counts as older than 2.3.0, which the existing version test refuses."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but updateNotice declares string and returns null, so it does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "The reference solution that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

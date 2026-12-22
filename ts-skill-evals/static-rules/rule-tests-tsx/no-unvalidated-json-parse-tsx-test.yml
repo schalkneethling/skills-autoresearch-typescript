@@ -1,0 +1,8 @@
+# Generated from rule-tests/no-unvalidated-json-parse-test.yml by scripts/generate-tsx.ts. Do not edit.
+id: no-unvalidated-json-parse-tsx
+valid:
+  - "const data: unknown = JSON.parse(text);"
+  - "const order = parseOrder(JSON.parse(text));"
+invalid:
+  - "const order: Order = JSON.parse(text);"
+  - "let orders: Order[] = JSON.parse(text);"

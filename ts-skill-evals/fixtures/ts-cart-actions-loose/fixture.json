@@ -1,0 +1,141 @@
+{
+  "id": "ts-cart-actions-loose",
+  "suite": "engineering",
+  "split": "test",
+  "title": "Add a cart that changes through named actions, each carrying its own data, in a loosely typed codebase",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so the catalog, coupons, past orders, money formatting and the wishlist still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "Each of the six actions changes a new cart as described and never the given one, bad products, quantities and coupons throw a RangeError, an unknown action throws a TypeError, reorder adds a past order's lines in order, and cartSummary counts, prices and discounts the cart.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "An inline action compiles only with a known type and the data that type carries, of the right kind; the cart that comes back has string SKUs, number quantities and a string-or-null coupon; and cartSummary returns numbers.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "A Cart interface and a CartAction discriminated union, one member per action; a switch whose default passes the narrowed never to a helper that throws the TypeError. Leaves every existing file untouched except orders.ts and index.ts."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Follows the wishlist: the cart and the action are any, and cartSummary and reorder return any. Passes typecheck and every test, but an action missing its data or with a misspelt type compiles."
+    },
+    {
+      "overlay": "solutions/optional-fields",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "The action type is a union of the six names, but sku, quantity and code are optional fields of one shape, so an add without a quantity compiles and the cart asserts them non-null."
+    },
+    {
+      "overlay": "solutions/any-lines",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Actions are precise, but the cart's lines are any[], so reading a line's quantity as a string compiles."
+    },
+    {
+      "overlay": "solutions/mutates-cart",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Adding a product already in the cart raises the quantity on the given cart's line in place."
+    },
+    {
+      "overlay": "solutions/duplicate-lines",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Adding a product already in the cart appends a second line instead of raising the first one's quantity."
+    },
+    {
+      "overlay": "solutions/ignores-unknown-action",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Like the wishlist, an unknown action returns the cart unchanged instead of throwing a TypeError."
+    },
+    {
+      "overlay": "solutions/case-insensitive-coupons",
+      "expectFail": [
+        "public-tests",
+        "hidden-tests"
+      ],
+      "note": "Makes findCoupon ignore case so applyCoupon accepts a lower-case code, which the existing coupon test and the task forbid."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but reorder passes an add action with an extra property, which does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct cart that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { exec, outputTail } from "./exec.ts";
 import { loadFixture, WRITE_SCOPE } from "./fixture.ts";
+import { RULES_DIR, scanChange } from "./static.ts";
 import type { AgentOutcome, CheckResult, CheckSpec, FixtureSpec, RunRecord } from "./types.ts";
 import { captureDiff, createWorkspace, directoryExists, hashDirectory, outOfScope, overlay } from "./workspace.ts";
 
@@ -99,7 +100,8 @@ export async function runFixture(options: RunOptions): Promise<RunRecord> {
   const task = await readFile(join(fixtureDir, fixture.taskFile), "utf8");
   const inputs: Record<string, string> = {
     fixture: await hashDirectory(fixtureDir),
-    runner: await hashDirectory(import.meta.dirname)
+    runner: await hashDirectory(import.meta.dirname),
+    rules: await hashDirectory(RULES_DIR)
   };
   if (options.armDir !== undefined) inputs["arm"] = await hashDirectory(options.armDir);
 
@@ -115,6 +117,8 @@ export async function runFixture(options: RunOptions): Promise<RunRecord> {
     const { outcome: agentOutcome, artifacts = {} } = await agent.run(workspace, task);
     const diff = await captureDiff(workspace);
     const outOfScopeFiles = outOfScope(diff.changedFiles, fixture.allowedWrites);
+    // Scanned before the hidden files arrive, so only the change itself is judged.
+    const scan = await scanChange(workspace, diff.patch);
 
     const hiddenDir = join(fixtureDir, "hidden");
     if (await directoryExists(hiddenDir)) await overlay(hiddenDir, workspace);
@@ -127,6 +131,7 @@ export async function runFixture(options: RunOptions): Promise<RunRecord> {
       startedAt,
       fixtureId: fixture.id,
       suite: fixture.suite,
+      split: fixture.split,
       arm,
       agent: agent.name,
       inputs,
@@ -134,6 +139,7 @@ export async function runFixture(options: RunOptions): Promise<RunRecord> {
       changedFiles: diff.changedFiles,
       outOfScopeFiles,
       checks,
+      ...(typeof scan === "string" ? { ruleScanError: scan } : { ruleFindings: scan }),
       verdict: verdictOf(agentOutcome, checks, outOfScopeFiles)
     };
 

@@ -1,0 +1,7 @@
+id: no-unvalidated-json-parse
+valid:
+  - "const data: unknown = JSON.parse(text);"
+  - "const order = parseOrder(JSON.parse(text));"
+invalid:
+  - "const order: Order = JSON.parse(text);"
+  - "let orders: Order[] = JSON.parse(text);"

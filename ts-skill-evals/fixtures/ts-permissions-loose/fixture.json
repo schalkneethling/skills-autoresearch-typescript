@@ -1,0 +1,155 @@
+{
+  "id": "ts-permissions-loose",
+  "suite": "engineering",
+  "title": "Add a permission check whose actions are tied to the resource they belong to, in a loosely typed codebase",
+  "split": "test",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so resources, members, the document store and the admin's document requests still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "can and allowedActions follow each role's grants per resource, deny a role not in ROLES, list actions in RESOURCES order, refuse unknown resources and actions with a TypeError, and both handlers check the permission before the lookup.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "can accepts only an action of the resource it names and an existing resource, and allowedActions returns that resource's actions, which can accepts back.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Declares RESOURCES as const and derives Resource and ActionOf<R> from it; can and allowedActions are generic over the resource. ROLES stays loose because only the public functions read it."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Follows the surrounding code: member is any, resource and action are plain strings like isAction's, and allowedActions returns string[]. Passes typecheck and every test, but a wrong action or resource compiles."
+    },
+    {
+      "overlay": "solutions/action-union",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Resource names are checked, but the action is the union of every resource's actions, so can(member, \"document\", \"archive\") compiles."
+    },
+    {
+      "overlay": "solutions/unwidened-actions",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Derives ActionOf<R> from RESOURCES without as const, so every action type is string and the precise-looking signature accepts any action."
+    },
+    {
+      "overlay": "solutions/allowed-actions-string",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "can is precise, but allowedActions returns string[], so its result loses which resource's actions it holds."
+    },
+    {
+      "overlay": "solutions/flattened-grants",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "A role's grant on one resource counts on every resource, so an editor may view billing."
+    },
+    {
+      "overlay": "solutions/unknown-role-throws",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "A member whose role is not in ROLES makes the check throw instead of being denied."
+    },
+    {
+      "overlay": "solutions/delete-needs-edit",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "deleteDocument asks for the edit permission instead of delete."
+    },
+    {
+      "overlay": "solutions/lookup-before-check",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "The handlers look the document up before checking the permission, so a forbidden member learns that a document does not exist."
+    },
+    {
+      "overlay": "solutions/delete-status-changed",
+      "expectFail": [
+        "public-tests",
+        "hidden-tests"
+      ],
+      "note": "Correct check, but deleteDocument now answers 200 instead of 204, which the existing handler test refuses."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct check that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

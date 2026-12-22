@@ -37,6 +37,7 @@ The diff is compared with `allowedWrites`. A changed file that matches none of t
 5. **Hidden file names must not collide with anything the agent could create.** Use the `hidden-` prefix for directories and `*.hidden.*` for config files, and keep the agent's `allowedWrites` clear of them.
 6. **Pin dependency versions exactly** and commit `repo/package-lock.json`, so `npm ci` installs the same tree every run.
 7. **No network or clock in checks.** A check must give the same verdict every time for the same files.
+8. **A held-out fixture says `"split": "test"` in `fixture.json`**; the default is `"train"`. Nobody tuning a skill, person or model, reads a held-out fixture's task, hidden files, solutions or failure details. Once someone has read them, change the fixture to `"train"` and write a replacement.
 
 ## Proving a fixture
 

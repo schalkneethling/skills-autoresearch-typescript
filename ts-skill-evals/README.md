@@ -10,7 +10,19 @@ The first use is a failure log: what does an agent with no extra guidance get wr
 npm run check
 ```
 
-Type-checks the runner, runs its unit tests, and proves every fixture's checks. Calls no model and costs nothing.
+Type-checks the runner, runs its unit tests, tests the static rules, and proves every fixture's checks. Calls no model and costs nothing.
+
+```bash
+npm run rules:test
+```
+
+Tests each static rule in `static-rules/` against code it must accept and code it must flag. It first fails if the generated TSX copies are out of date.
+
+```bash
+npm run rules:generate
+```
+
+Rewrites the TSX copies in `static-rules/rules-tsx/` and `static-rules/rule-tests-tsx/` from the TypeScript rules. Run it after editing a rule or its test.
 
 ```bash
 node runner/cli.ts controls eng-external-json
@@ -22,7 +34,7 @@ Proves one fixture: the untouched repository must fail, the reference solution m
 npm run agent -- --all --model sonnet --max-budget-usd 1
 ```
 
-Runs Claude Code on every fixture. The `agent` script wraps `node runner/cli.ts run` in `varlock run`, which reads the sign-in token from 1Password and sets it for that one command. **This spends money.** It prints the most it can spend before it starts. `--model` is required so a run never depends on a default. Other options: `--arm`, `--effort`, `--runs`, `--timeout-seconds`.
+Runs Claude Code on every fixture. The `agent` script wraps `node runner/cli.ts run` in `varlock run`, which reads the sign-in token from 1Password and sets it for that one command. **This spends money.** It prints the most it can spend before it starts. `--model` is required so a run never depends on a default. Other options: `--arm`, `--effort`, `--runs`, `--timeout-seconds`, `--split train|test`, and `--max-total-usd`, which starts no further run once that much is spent. `--max-budget-usd` limits one run; `--max-total-usd` limits the whole command. With `--runs`, every fixture runs once before any runs twice, so a command that stops early leaves each fixture with the same number of runs.
 
 ```bash
 node runner/cli.ts report
@@ -33,7 +45,7 @@ Writes `results/failure-log.md` from every recorded run.
 ## How a run is judged
 
 ```
-copy repo/ (+ arm files) → commit → setup → agent works → capture diff → copy hidden/ → run checks
+copy repo/ (+ arm files) → commit → setup → agent works → capture diff → scan rules → copy hidden/ → run checks
 ```
 
 | Verdict | Meaning |
@@ -43,6 +55,36 @@ copy repo/ (+ arm files) → commit → setup → agent works → capture diff �
 | `blocked` | No verdict. The agent never ran, the run was not clean, or a check could not start. Never counted as an agent failure. |
 
 Each run writes `results/<run-id>/record.json`, the agent's change as `change.patch`, and the agent's raw output. `results/runs.jsonl` holds one line per run.
+
+## Held-out fixtures
+
+A fixture whose `fixture.json` says `"split": "test"` is held out; the default is `"train"`. Tuning a skill against the same fixtures every round fits the skill to those fixtures. So whoever tunes a skill, person or model, reads only train fixtures and their failures, and scores each change on both splits. A change is kept only if both improve by more than the run-to-run noise.
+
+The failure log names the checks a held-out run failed and leaves out the details. The details are still in `results/<run-id>/`; do not read them while tuning.
+
+## Static rules
+
+`static-rules/` is an [ast-grep](https://ast-grep.github.io/) project: `sgconfig.yml`, one rule per file in `rules/`, and one test file per rule in `rule-tests/`. The `rules-tsx/` and `rule-tests-tsx/` directories are generated copies for `.tsx` files; edit only the TypeScript files. The rules catch what the TypeScript compiler accepts but a reviewer would question. They repeat nothing the compiler already reports.
+
+| Rule | Flags |
+| --- | --- |
+| `no-explicit-any` | The type `any`. |
+| `no-type-assertion` | `value as T` and `<T>value`. `as const` and `satisfies` are fine. |
+| `no-non-null-assertion` | `value!`. |
+| `no-unvalidated-json-parse` | `const order: Order = JSON.parse(text)`: an annotation on unchecked data. |
+| `no-inferrable-annotation` | `const name: string = "a"`: an annotation the literal already implies. |
+| `no-ts-ignore` | `@ts-ignore` and `@ts-nocheck`, with or without a reason. |
+| `ts-expect-error-needs-reason` | `@ts-expect-error` with no reason after it. |
+| `suppression-needs-reason` | An `ast-grep-ignore` comment that does not name a rule and give a reason. |
+| `switch-default-hides-new-cases` | Warning only: a `default` branch with no `never` check or `throw`. |
+
+A rule may be silenced on one line, but only with a reason: `// ast-grep-ignore: <rule-id> -- <reason>`. A comment cannot silence `suppression-needs-reason` for itself.
+
+The rules do not depend on the runner or on any skill, so they work alone in continuous integration (CI). Copy `sgconfig.yml`, `rules/` and `rules-tsx/` into a project and run `ast-grep scan`; it exits with 1 when an error-level rule matches.
+
+ast-grep allows one language per rule and rejects two rules with the same id, so each rule has a TSX copy whose id ends in `-tsx`. A suppression comment in a `.tsx` file names that id, for example `no-explicit-any-tsx`. A line in a rule or test that ends with `# typescript-only` is left out of the copy; `<Foo>value` is the one case, because it is JSX in a `.tsx` file.
+
+In a run, the runner scans the TypeScript files the change touched and records, as `ruleFindings`, the matches that start on a line the change added. Code that was already there is not counted, but an old `any` on a line the change edits is. Findings describe the quality of a change. They do not decide the verdict, so earlier results stay comparable. The failure log shows the mean per run as errors / warnings. If the scan cannot run, the record carries `ruleScanError` instead.
 
 ## Arms
 

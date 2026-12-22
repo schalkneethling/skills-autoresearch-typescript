@@ -1,0 +1,7 @@
+ruleDirs:
+  - rules
+  # TSX copies, written by scripts/generate-tsx.ts. Edit the files in rules/ only.
+  - rules-tsx
+testConfigs:
+  - testDir: rule-tests
+  - testDir: rule-tests-tsx

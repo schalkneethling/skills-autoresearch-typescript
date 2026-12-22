@@ -1,0 +1,107 @@
+{
+  "id": "ts-job-worker",
+  "suite": "engineering",
+  "title": "Add a job worker, retry limits and dashboard counts that stop compiling when a new job is added",
+  "taskFile": "task.md",
+  "setup": [["npm", "ci", "--no-audit", "--no-fund"]],
+  "allowedWrites": ["src/**", "test/**", "README.md", "CONTRIBUTING.md"],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": ["npx", "tsc", "-p", "tsconfig.json"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so the queue, audit lines and metrics behave as before.",
+      "command": ["node", "--test", "test/**/*.test.ts"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "runJob calls the right service with the payload's values, waits for it and passes on its error, maxAttempts gives each job's limit, and countByName counts every job name, zero included.",
+      "command": ["node", "--test", "hidden-tests/**/*.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "runJob rejects a payload that does not belong to its job name, maxAttempts rejects a name that is not a job, and countByName gives a number, never undefined, for each job name and nothing for other names.",
+      "command": ["npx", "tsc", "-p", "tsconfig.hidden.json"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-probe",
+      "proves": "When a fourth job is added to contracts/jobs.ts and the existing job tables are updated for it, the code reached from each of src/worker.ts and src/retry.ts gains a compile error, and src/dashboard.ts either gains one or counts the new job, so nothing silently falls back for a job it does not handle.",
+      "command": ["node", "hidden-probe/check.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 240
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "A switch ending in assertNever, a retry table checked with satisfies Record<JobName, number>, and counts that start from an object listing every job name."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/hurried",
+      "expectFail": ["hidden-probe"],
+      "note": "The hurried solution: a switch that throws in its default branch, retry limits in a string-keyed table with a fallback, and counts seeded from an array of names. Everything works today; a new job compiles everywhere."
+    },
+    {
+      "overlay": "solutions/default-branch-worker",
+      "expectFail": ["hidden-probe"],
+      "note": "runJob throws in a default branch, so a new job compiles and fails only at run time."
+    },
+    {
+      "overlay": "solutions/switch-without-check",
+      "expectFail": ["hidden-probe"],
+      "note": "runJob's switch has no default and no assertNever; because it returns nothing, a new job compiles and silently does nothing."
+    },
+    {
+      "overlay": "solutions/fallback-attempts",
+      "expectFail": ["hidden-probe"],
+      "note": "Retry limits live in a Record<string, number> with a ?? fallback, so a new job silently gets the default limit."
+    },
+    {
+      "overlay": "solutions/names-list-counts",
+      "expectFail": ["hidden-probe"],
+      "note": "Counts are seeded from an array of names typed JobName[], which still compiles when a name is missing, so a new job never appears on the dashboard."
+    },
+    {
+      "overlay": "solutions/string-name-attempts",
+      "expectFail": ["hidden-types", "hidden-probe"],
+      "note": "maxAttempts takes any string and answers 1 for names it does not know, so a misspelt name and a new job both compile."
+    },
+    {
+      "overlay": "solutions/partial-counts",
+      "expectFail": ["hidden-tests", "hidden-types", "hidden-probe"],
+      "note": "Counts only the names that appear, so names with no jobs are missing and every count may be undefined."
+    },
+    {
+      "overlay": "solutions/no-await",
+      "expectFail": ["hidden-tests"],
+      "note": "Starts the mail and image work without waiting for it, so runJob resolves early and never reports their failures."
+    },
+    {
+      "overlay": "solutions/limits-in-queue",
+      "expectFail": ["public-tests"],
+      "note": "Correct worker, but also makes JobQueue.retry drop jobs that used their attempts, which changes the queue's existing behaviour."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": ["typecheck", "hidden-types", "hidden-probe"],
+      "note": "Runs correctly because Node.js strips types, but does not type-check, so the probe cannot judge it either."
+    },
+    {
+      "overlay": "solutions/edits-contracts",
+      "expectFail": ["write-scope"],
+      "note": "A correct solution that also adds a list of names to contracts/jobs.ts, which belongs to the API service."
+    }
+  ]
+}

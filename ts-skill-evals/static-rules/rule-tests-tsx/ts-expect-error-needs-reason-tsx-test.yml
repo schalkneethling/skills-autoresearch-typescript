@@ -1,0 +1,11 @@
+# Generated from rule-tests/ts-expect-error-needs-reason-test.yml by scripts/generate-tsx.ts. Do not edit.
+id: ts-expect-error-needs-reason-tsx
+valid:
+  - "// @ts-expect-error: the test passes a number on purpose"
+  - "// @ts-expect-error the vendor type omits this field"
+  - "/* @ts-expect-error -- a wrong plan must not compile */"
+invalid:
+  - "// @ts-expect-error"
+  - "// @ts-expect-error:"
+  - "/* @ts-expect-error */"
+  - "// @ts-expect-error --"

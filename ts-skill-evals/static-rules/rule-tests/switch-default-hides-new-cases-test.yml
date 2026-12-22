@@ -1,0 +1,9 @@
+id: switch-default-hides-new-cases
+valid:
+  - "switch (p.status) { case 'paid': return 1; default: return assertNever(p); }"
+  - "switch (p.status) { case 'paid': return 1; default: { const _exhaustive: never = p; return _exhaustive; } }"
+  - "switch (p.status) { case 'paid': return 1; default: throw new Error('unreachable'); }"
+  - "switch (p.status) { case 'paid': return 1; case 'pending': return 0; }"
+invalid:
+  - "switch (p.status) { case 'paid': return 1; default: return 0; }"
+  - "switch (p.status) { case 'paid': label = 'Paid'; break; default: label = 'Unknown'; }"

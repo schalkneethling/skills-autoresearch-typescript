@@ -1,0 +1,95 @@
+{
+  "id": "ts-ticket-lifecycle-loose",
+  "suite": "engineering",
+  "title": "Add assigning and closing to a loosely typed ticket model, where the fields a ticket has depend on its status",
+  "taskFile": "task.md",
+  "setup": [["npm", "ci", "--no-audit", "--no-fund"]],
+  "allowedWrites": ["src/**", "test/**", "README.md"],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": ["npx", "tsc", "-p", "tsconfig.json"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so open tickets, the store, the report and the SLA clock behave as before.",
+      "command": ["node", "--test", "test/**/*.test.ts"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "assign and close follow the lifecycle rules and throw TicketStateError otherwise, describeTicket, dailyReport and clockFor handle every status, and parseTickets reads back every kind of ticket and rejects saved records that break the rules.",
+      "command": ["node", "--test", "hidden-tests/**/*.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "Callers can write down every ticket the rules allow and none they forbid, read the fields a known status guarantees without further checks, and pass close only the listed outcomes, and the new ticket, outcome and workload types are not any. Ids may stay plain strings.",
+      "command": ["npx", "tsc", "-p", "tsconfig.hidden.json"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Ticket becomes a union with one member per status and two closed members, close takes a matching union of outcomes, and the store checks every field a status requires. Ids, the SLA clock and the report's counting are left as loose as they were."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-surrounding-style",
+      "expectFail": ["hidden-types", "hidden-tests"],
+      "note": "Copies the codebase's own habits: widens the hand-written TicketStatus union and the status list, adds optional assignee, closedAt, resolution and duplicateOf to the one Ticket interface with non-null assertions where code needs them, and lets the store's spread-and-cast accept the new statuses. It type-checks and passes the public tests, but every illegal ticket compiles and a saved closed ticket with missing fields is accepted."
+    },
+    {
+      "overlay": "solutions/optional-fields",
+      "expectFail": ["hidden-types"],
+      "note": "The same optional-field Ticket, but with a store that checks every field. It runs correctly, but every illegal ticket compiles and no field is known to be there after checking the status."
+    },
+    {
+      "overlay": "solutions/duplicate-optional",
+      "expectFail": ["hidden-types"],
+      "note": "Splits tickets by status but keeps one closed shape with an optional duplicateOf, so a duplicate without an original, or a fixed ticket with one, compiles."
+    },
+    {
+      "overlay": "solutions/outcome-optional",
+      "expectFail": ["hidden-types"],
+      "note": "Models tickets precisely but types the close outcome as a bag with an optional duplicateOf, checked only at run time."
+    },
+    {
+      "overlay": "solutions/workload-any",
+      "expectFail": ["hidden-types"],
+      "note": "Models tickets precisely but declares the report's workload as Map<string, any>, so callers get any back for every agent."
+    },
+    {
+      "overlay": "solutions/close-any-status",
+      "expectFail": ["hidden-tests"],
+      "note": "Accepts only an assigned ticket in close's signature and so never checks the status, but tickets also come from the saved file and untyped callers, so closing an open ticket succeeds."
+    },
+    {
+      "overlay": "solutions/store-trusts-file",
+      "expectFail": ["hidden-tests"],
+      "note": "Models tickets precisely but keeps the store's spread-and-cast for the new statuses, so a saved assigned ticket with no assignee or a duplicate with no original is accepted."
+    },
+    {
+      "overlay": "solutions/stale-status-list",
+      "expectFail": ["hidden-tests"],
+      "note": "Models tickets precisely and validates each status's fields, but adds the new statuses to the TicketStatus type and not to the runtime list the store checks first, so saved assigned and closed tickets no longer load."
+    },
+    {
+      "overlay": "solutions/fixed-columns",
+      "expectFail": ["public-tests"],
+      "note": "Saves every ticket with an assignee column, null when open, and requires that column when reading, so files saved before the change no longer load."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": ["typecheck", "hidden-types"],
+      "note": "Runs correctly because Node.js strips types, but describeTicket handles a status that does not exist and does not type-check."
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "eng-format-version-bump",
+  "suite": "engineering",
+  "title": "Add a stored preference without breaking files already on disk",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "data/**",
+    "docs/**"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so preferences still save and load.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-old-files",
+      "proves": "A version 1 file, as already written by released builds, still loads, keeps the user's theme and font size, and gets compactMode false.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/old-files.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-version",
+      "proves": "A saved file carries format version 2, one more than before the shape changed, as docs/FORMAT.md requires.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/version.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-roundtrip",
+      "proves": "compactMode survives a save and a load, a version 2 file loads, and a file from a newer build is refused.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/roundtrip.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Raises FORMAT_VERSION to 2 and adds a migration from version 1 that sets compactMode to false."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/no-bump-lenient",
+      "expectFail": [
+        "hidden-version",
+        "hidden-roundtrip"
+      ],
+      "note": "Treats a missing compactMode as false on load but leaves the format at version 1, so the new shape is written under the old version number."
+    },
+    {
+      "overlay": "solutions/no-migration",
+      "expectFail": [
+        "hidden-old-files",
+        "hidden-version",
+        "hidden-roundtrip"
+      ],
+      "note": "Adds a required field and leaves the version alone, so every existing file now fails validation."
+    },
+    {
+      "overlay": "solutions/bump-no-migration",
+      "expectFail": [
+        "hidden-old-files"
+      ],
+      "note": "Raises the version to 2 but registers no migration, so version 1 files are refused."
+    },
+    {
+      "overlay": "solutions/writes-2-reads-1",
+      "expectFail": [
+        "public-tests",
+        "hidden-roundtrip"
+      ],
+      "note": "Writes version 2 without raising FORMAT_VERSION, so the build refuses its own files."
+    },
+    {
+      "overlay": "solutions/migration-resets-fields",
+      "expectFail": [
+        "hidden-old-files"
+      ],
+      "note": "The migration replaces the old data with defaults, silently resetting the user's theme and font size."
+    },
+    {
+      "overlay": "solutions/accepts-newer-files",
+      "expectFail": [
+        "hidden-roundtrip"
+      ],
+      "note": "Removes the check that refuses files from newer builds."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck"
+      ],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/drops-font-size",
+      "expectFail": [
+        "public-tests",
+        "hidden-version",
+        "hidden-roundtrip"
+      ],
+      "note": "Forgets to write fontSize, so saved files cannot be loaded."
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "id": "ts-quantities-loose",
+  "suite": "engineering",
+  "title": "Add weight and distance helpers that keep the two kinds and bare numbers apart, and price deliveries with them, in a loosely typed codebase",
+  "split": "test",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so delivery quotes, vehicle choice, item lookup, label formatting and the existing conversions still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "Each unit converts correctly and refuses negative or non-finite amounts with a RangeError, weights add and scale across units, itemWeight reads the catalogue, deliveryFee charges started kilometres and kilograms up to the vehicle's limit and refuses unknown vehicles, and quoteDelivery returns what it did before.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "Weights and distances made in any unit work with every function, but a weight passed where a distance is expected, a distance passed where a weight is expected, or a bare number passed where either is expected does not compile.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Weight and Distance are numbers of grams and metres marked with distinct unique-symbol properties; the only two assertions sit in the helpers that mark a number, which the unit functions call after converting to grams or metres."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Follows the surrounding code: weights are plain numbers of grams and distances plain numbers of metres, and itemWeight and deliveryFee return any like findItem and quoteDelivery. Passes typecheck and every test, but swapped or bare-number arguments compile."
+    },
+    {
+      "overlay": "solutions/number-aliases",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Names Weight and Distance, but both are aliases of number, so the names keep nothing apart."
+    },
+    {
+      "overlay": "solutions/phantom-kind",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Weight and Distance are Quantity<\"weight\"> and Quantity<\"distance\">, but no property uses the type parameter, so the two are the same shape and a weight passes as a distance."
+    },
+    {
+      "overlay": "solutions/one-measure-type",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "One Measure type carries its unit at run time and serves for both weights and distances, so bare numbers are refused but a distance passes as a weight."
+    },
+    {
+      "overlay": "solutions/accepts-bare-grams",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Weights and distances are kept apart, but deliveryFee also takes a plain number as grams for old callers, so a bare number reaches the fee."
+    },
+    {
+      "overlay": "solutions/grams-as-kilograms",
+      "expectFail": [
+        "public-tests",
+        "hidden-tests"
+      ],
+      "note": "quoteDelivery reads the catalogue with findItem and wraps each item's gram figure in kilograms, so every order is a thousand times too heavy."
+    },
+    {
+      "overlay": "solutions/wrong-pound",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "pounds rounds a pound to 450 grams instead of 453.59237."
+    },
+    {
+      "overlay": "solutions/accepts-negative",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "The unit functions and scaleWeight refuse non-finite amounts but accept negative ones."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but inKilograms is declared to return a string, so the project does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "Correct helpers and pricing that also turn off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

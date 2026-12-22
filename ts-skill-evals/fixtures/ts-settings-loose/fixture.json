@@ -1,0 +1,147 @@
+{
+  "id": "ts-settings-loose",
+  "suite": "engineering",
+  "title": "Add a settings store whose get and set know each setting's value from the definition table, in a loosely typed codebase",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so environment flags, setting defaults, the upload check and the welcome email still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "The store starts at the defaults plus overrides, refuses values of the wrong kind and unknown choices and names with a TypeError, resets to the table's default, keeps each store separate, and the upload check and welcome email read it.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "get returns each setting's own kind of value, a choice setting's options rather than string; set and overrides accept only that kind of value; and an unknown setting name does not compile.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Declares SETTINGS as const, satisfying a SettingDefinition union, and derives each setting's value type from its kind and options with a mapped type; one commented assertion where get reads the run-time map."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Follows the surrounding code: get takes any string and returns string | number | boolean like envFlag, and the features cast with as number and as string. Passes typecheck and every test, but a misspelt name or a wrong value compiles."
+    },
+    {
+      "overlay": "solutions/union-values",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Setting names are checked, but every value is string | number | boolean, so set accepts a string for a number setting and the features still cast."
+    },
+    {
+      "overlay": "solutions/choice-as-string",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Value types follow each kind, but a choice setting is a plain string, so set accepts an option that does not exist."
+    },
+    {
+      "overlay": "solutions/default-literal",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Each value type is the type of its default in the as-const table, so get(\"upload.maxBytes\") is 5000000 and set refuses every other value."
+    },
+    {
+      "overlay": "solutions/unchecked-choice",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Precise types, but at run time a choice setting accepts any string."
+    },
+    {
+      "overlay": "solutions/reset-to-override",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "reset goes back to the store's override instead of the default in SETTINGS."
+    },
+    {
+      "overlay": "solutions/shared-state",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Every store reads and writes one module-level map, so changing one store changes the others."
+    },
+    {
+      "overlay": "solutions/off-by-one-limit",
+      "expectFail": [
+        "public-tests",
+        "hidden-tests"
+      ],
+      "note": "Reads the limit from the store but refuses an upload whose size equals it, which the existing upload test allows."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct store that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

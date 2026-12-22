@@ -4,6 +4,7 @@ import type { CheckSpec, Command, ControlSpec, FixtureSpec, Visibility } from ".
 
 const SUITES = ["setup", "engineering", "review", "integrated"] as const;
 const VISIBILITIES = ["public", "hidden"] as const;
+const SPLITS = ["train", "test"] as const;
 
 /**
  * The id a control uses to say "this solution writes outside `allowedWrites`".
@@ -112,6 +113,8 @@ export function parseFixture(value: unknown): FixtureSpec {
     id: text(raw["id"], "id"),
     suite: oneOf(raw["suite"], SUITES, "suite"),
     title: text(raw["title"], "title"),
+    // A fixture is readable by default; holding one out is a deliberate choice.
+    split: raw["split"] === undefined ? "train" : oneOf(raw["split"], SPLITS, "split"),
     taskFile: text(raw["taskFile"], "taskFile"),
     setup: list(raw["setup"], "setup").map((item, index) => command(item, `setup[${index}]`)),
     allowedWrites: list(raw["allowedWrites"], "allowedWrites").map((item, index) =>

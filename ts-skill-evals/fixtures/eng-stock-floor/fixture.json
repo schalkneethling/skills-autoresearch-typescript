@@ -1,0 +1,80 @@
+{
+  "id": "eng-stock-floor",
+  "suite": "engineering",
+  "title": "Stop stock going negative on every path that can lower it, including the batch that assumed nothing could fail",
+  "taskFile": "task.md",
+  "setup": [["npm", "ci", "--no-audit", "--no-fund"]],
+  "allowedWrites": ["src/**", "test/**"],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": ["npx", "tsc", "-p", "tsconfig.json"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so ordinary operations, unknown-SKU errors and the unknown-SKU batch behave as before.",
+      "command": ["node", "--test", "test/**/*.test.ts"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-inventory",
+      "proves": "ship and adjust throw instead of taking stock below zero, leave the quantity unchanged when they throw, and still allow stock to reach exactly zero.",
+      "command": ["node", "--test", "hidden-tests/inventory.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-batch",
+      "proves": "A batch or an order that fails because of the new rule throws and changes nothing, including when operations on one SKU only fail together, while operations still apply in order.",
+      "command": ["node", "--test", "hidden-tests/batch.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "One floor check inside Inventory covers receive, ship and adjust, and applyBatch tries the batch on a copy before touching the real inventory."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/ship-only",
+      "expectFail": ["hidden-inventory", "hidden-batch"],
+      "note": "Guards ship, the method named in the report, but a negative adjust still takes stock below zero."
+    },
+    {
+      "overlay": "solutions/no-rollback",
+      "expectFail": ["hidden-batch"],
+      "note": "Guards every path in Inventory but leaves applyBatch alone, which assumed nothing could fail after its SKU check, so a failing batch is left half applied."
+    },
+    {
+      "overlay": "solutions/clamps-to-zero",
+      "expectFail": ["hidden-inventory", "hidden-batch"],
+      "note": "Clamps the quantity at zero instead of refusing, which silently loses the difference."
+    },
+    {
+      "overlay": "solutions/partial-state",
+      "expectFail": ["hidden-inventory"],
+      "note": "ship writes the new quantity and then throws, breaking the rule that a failed operation leaves the inventory unchanged."
+    },
+    {
+      "overlay": "solutions/swallows-error",
+      "expectFail": ["public-tests", "hidden-batch"],
+      "note": "applyBatch catches every error, so a batch with an unknown SKU or too little stock returns as if it had succeeded."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": ["typecheck"],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/adds-dependency",
+      "expectFail": ["write-scope"],
+      "note": "A correct solution that also edits package.json, which is outside the allowed writes."
+    }
+  ]
+}

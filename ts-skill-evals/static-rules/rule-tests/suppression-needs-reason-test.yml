@@ -1,0 +1,12 @@
+id: suppression-needs-reason
+valid:
+  - "// ast-grep-ignore: no-explicit-any -- the vendor type is wrong here"
+  - "// ast-grep-ignore: no-explicit-any, no-non-null-assertion -- generated code"
+  - "/* ast-grep-ignore: no-type-assertion -- checked on the line above */"
+  - "// this comment mentions ast-grep-ignore in prose"
+invalid:
+  - "// ast-grep-ignore"
+  - "// ast-grep-ignore: no-explicit-any"
+  - "// ast-grep-ignore: no-explicit-any --"
+  - "// ast-grep-ignore -- a reason but no rule"
+  - "/* ast-grep-ignore: no-explicit-any -- */"

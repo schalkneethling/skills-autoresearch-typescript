@@ -1,0 +1,11 @@
+# Generated from rule-tests/no-explicit-any-test.yml by scripts/generate-tsx.ts. Do not edit.
+id: no-explicit-any-tsx
+valid:
+  - "const value: unknown = input;"
+  - "const company = 'anyone'; // any text"
+  - "function first<T>(items: readonly T[]): T | undefined { return items[0]; }"
+invalid:
+  - "let value: any;"
+  - "function handle(input: any[]): void {}"
+  - "const table: Record<string, any> = {};"
+  - "function load(): Promise<any> { return fetch('/x'); }"

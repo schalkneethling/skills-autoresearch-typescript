@@ -1,0 +1,147 @@
+{
+  "id": "ts-event-bus-loose",
+  "suite": "engineering",
+  "title": "Add an event bus whose listeners receive the payload of the event they named, in a loosely typed codebase",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so placing, shipping and cancelling an order still records, emails and counts what it did before.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "The bus calls an event's listeners in registration order, once runs a listener at most once without skipping the next, unsubscribing removes only that listener, buses are independent, the order service emits only after a successful change, and the shop's audit log, outbox and metrics react to any event on its bus.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "on, once and emit accept only the event names in AppEvents, emit accepts only that event's payload, and an unannotated listener receives that event's payload, so reading a property it lacks or registering a listener for another payload does not compile.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "on, once and emit are generic over the event name and index AppEvents with it, which the repository never does; listeners are stored in a mapped type keyed by event name, so no cast is needed. Leaves audit.ts, email.ts, metrics.ts and log.ts untouched."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Follows the surrounding code: on, once and emit take event: string and payload: any, like logEvent and metrics.track. Passes typecheck and every test, but a misspelt event name or a wrong payload compiles."
+    },
+    {
+      "overlay": "solutions/union-payload",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Event names are checked, but every listener receives and emit accepts the union of all payloads, so one event's payload can be emitted under another's name and the shop casts each payload back."
+    },
+    {
+      "overlay": "solutions/unknown-payload",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Event names are checked, but payloads are unknown, so emit accepts anything and every listener has to cast."
+    },
+    {
+      "overlay": "solutions/any-payload",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Event names are checked, but payloads are any, so emit accepts any payload and a listener can read a property its event lacks."
+    },
+    {
+      "overlay": "solutions/once-skips-next",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "emit walks the live listener array while a once listener splices itself out of it, so the listener after it is skipped."
+    },
+    {
+      "overlay": "solutions/shared-listeners",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "The listener store lives at module level, like the event log's, so every bus shares listeners."
+    },
+    {
+      "overlay": "solutions/unsubscribe-removes-all",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "The function on returns clears every listener of that event, not only its own."
+    },
+    {
+      "overlay": "solutions/emits-before-check",
+      "expectFail": [
+        "public-tests",
+        "hidden-tests"
+      ],
+      "note": "ship and cancel emit their event before checking the order's status, so a call that throws has already emailed and recorded it."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct bus that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

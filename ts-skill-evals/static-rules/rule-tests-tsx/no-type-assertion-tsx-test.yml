@@ -1,0 +1,10 @@
+# Generated from rule-tests/no-type-assertion-test.yml by scripts/generate-tsx.ts. Do not edit.
+id: no-type-assertion-tsx
+valid:
+  - "const PLANS = ['free', 'pro'] as const;"
+  - "const prices = { free: 0 } satisfies Record<string, number>;"
+  - "import { a as b } from './a.ts';"
+invalid:
+  - "const user = data as User;"
+  - "const user = data as unknown as User;"
+  - "const id = raw as `ord_${string}`;"

@@ -1,0 +1,146 @@
+{
+  "id": "ts-route-params",
+  "suite": "engineering",
+  "title": "Add a router whose handlers know the parameter names in their route pattern",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so building paths and finding users and posts still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "The router matches method and whole path, decodes named segments, passes the query, picks the first matching route and answers NOT_FOUND otherwise, and the app serves its three routes.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "An unannotated handler reads each named segment of its pattern as a string and cannot read a name the pattern lacks, a handler must return a Response, and handle takes an IncomingRequest and returns a Response.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Handlers are typed from the existing PathParams of their pattern; one commented assertion where run-time matching hands the params over."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/string-record-params",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "The hurried solution: params is Record<string, string>, so a misspelt name compiles and the app guards against undefined at run time instead."
+    },
+    {
+      "overlay": "solutions/any-params",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "params is any, so every name compiles."
+    },
+    {
+      "overlay": "solutions/optional-params",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "params is Partial<PathParams<Pattern>>, so every handler must handle a segment that a match always fills in."
+    },
+    {
+      "overlay": "solutions/unchecked-result",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Handlers may return anything, and handle asserts that the result is a Response."
+    },
+    {
+      "overlay": "solutions/prefix-match",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "A path with extra segments after the pattern still matches."
+    },
+    {
+      "overlay": "solutions/raw-segments",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Named segments reach the handler still percent-encoded."
+    },
+    {
+      "overlay": "solutions/ignores-method",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "A route answers every method, not only the one it was registered for."
+    },
+    {
+      "overlay": "solutions/breaks-build-path",
+      "expectFail": [
+        "public-tests"
+      ],
+      "note": "Correct router, but buildPath now encodes values with encodeURI, so a slash in a value splits the segment."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct router that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

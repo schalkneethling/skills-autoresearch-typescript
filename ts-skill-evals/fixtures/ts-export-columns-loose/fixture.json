@@ -1,0 +1,146 @@
+{
+  "id": "ts-export-columns-loose",
+  "suite": "engineering",
+  "title": "Add column-selection and indexing helpers whose results keep each field's type, in a loosely typed codebase",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so the collection helpers, the reports, CSV building and customer lookup still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "selectColumns returns new rows with only the named columns in row order and leaves its input unchanged, indexBy maps each key value to its last row, and both CSV exports have the right header, lines and order.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "For customers and for another record type, selectColumns rows have exactly the named columns with their own types and reject unknown column names, and indexBy returns a Map keyed by the field's own type holding whole rows, accepting only string or number fields.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "selectColumns returns Pick<Row, Column>[] and indexBy restricts its key to the fields whose value is a string or a number, returning Map<Row[Key], Row>; one commented assertion where the picked object is built up. Leaves every existing file untouched except index.ts."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Follows the surrounding code: rows are Record<string, unknown>[], columns and key are string, and indexBy returns Map<string | number, Record<string, unknown>>. Passes typecheck and every test, but every selected value is unknown and any field name compiles."
+    },
+    {
+      "overlay": "solutions/partial-result",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Columns are checked against the row's fields, but each result row is Partial<Row>, so unselected fields can be read and selected ones may be undefined."
+    },
+    {
+      "overlay": "solutions/unknown-values",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Each result row is Record<Column, unknown>: the right names, but every value has lost its type."
+    },
+    {
+      "overlay": "solutions/any-key-index",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "indexBy accepts any field as its key, including objects and booleans."
+    },
+    {
+      "overlay": "solutions/first-wins",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "indexBy keeps the first row for a repeated value instead of the last."
+    },
+    {
+      "overlay": "solutions/mutates-rows",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "selectColumns deletes the other fields from the input rows and returns them, instead of building new rows."
+    },
+    {
+      "overlay": "solutions/billing-in-customer-order",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "billingCsv lists the requested customers in the order of the customer list, not the order of ids."
+    },
+    {
+      "overlay": "solutions/breaks-csv-quoting",
+      "expectFail": [
+        "public-tests"
+      ],
+      "note": "Correct helpers and exports, but toCsv was retyped and now leaves a cell with a line break unquoted."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but billingCsv declares its ids as strings and looks them up in a map keyed by numbers."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct solution that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

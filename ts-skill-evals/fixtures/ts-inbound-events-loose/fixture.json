@@ -1,0 +1,140 @@
+{
+  "id": "ts-inbound-events-loose",
+  "suite": "engineering",
+  "split": "test",
+  "title": "Read carrier webhook deliveries into checked tracking updates and act on each kind, in a loosely typed codebase",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so the order book, the shipped message and the webhook log line still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "parseCarrierEvent accepts each update type with only its documented fields and rejects every malformed body without throwing; applyEvent changes exactly the fields its type names on the matching order; customerMessage gives the text for each update.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "A parse result's event cannot be used before ok is checked; checking an update's type gives exactly the field of that type, with signedBy as a string or null and reason as one of the carrier's reasons; and applyEvent and customerMessage refuse a parse result or an object whose type is any string.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Declares one interface per update type joined in a CarrierEvent union, parses the body from unknown with type guards, returns an ok/error union, and has both features switch on the update type."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Follows the surrounding code: the event is the existing Record<string, any> CarrierEvent, the result is { ok: boolean, event?, error? }, and both features take any. Passes typecheck and every test, but an unchecked result or a made-up update compiles."
+    },
+    {
+      "overlay": "solutions/one-type-optional-fields",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "One event interface with location, signedBy and reason all optional, so checking the update type does not tell the compiler which field is present."
+    },
+    {
+      "overlay": "solutions/reason-as-string",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Update types are a proper union, but reason is a plain string, so a reason the carrier never sends compiles."
+    },
+    {
+      "overlay": "solutions/unchecked-result",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Events are precise, but the parse result is { ok: boolean, event?, error? }, so ok does not tell the compiler whether event is there."
+    },
+    {
+      "overlay": "solutions/keeps-extra-fields",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "The event spreads the whole body, so fields the task says to drop reach the rest of the program."
+    },
+    {
+      "overlay": "solutions/null-signer-message",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "customerMessage says a parcel was signed for by null when nobody signed."
+    },
+    {
+      "overlay": "solutions/find-returns-stored-order",
+      "expectFail": [
+        "public-tests"
+      ],
+      "note": "applyEvent mutates the order find returns, and find was changed to return the stored order, which the existing order book test forbids."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct solution that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

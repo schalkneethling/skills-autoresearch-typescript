@@ -1,0 +1,153 @@
+{
+  "id": "ts-message-templates-loose",
+  "suite": "engineering",
+  "title": "Add a message renderer whose values must match the placeholders of the chosen message, in a loosely typed codebase",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so fill, the subjects and every sender still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "render replaces every occurrence of every placeholder with its value inserted as given, returns a message without placeholders unchanged, and the shipped and password-reset senders send the catalogue text.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "render accepts only catalogue message ids, requires a string for each placeholder of the chosen message, rejects a missing or misspelt placeholder, and takes an empty object for a message without placeholders.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Declares the catalogue as const, narrows MessageId to its keys, and derives the placeholder names from each message text with a recursive template literal type; the senders call render and everything else stays as it was."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Follows the surrounding code: render(messageId: string, values: Record<string, string>) with a cast on the catalogue, like subjectFor and fill. Passes typecheck and every test, but an unknown id or a missing placeholder compiles."
+    },
+    {
+      "overlay": "solutions/id-only-values",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "The message id is a catalogue key, but values is Record<string, string>, so a missing or misspelt placeholder compiles."
+    },
+    {
+      "overlay": "solutions/partial-values",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "values is Partial of the message's placeholders, so leaving a placeholder out compiles."
+    },
+    {
+      "overlay": "solutions/any-values",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "values has the message's placeholder names but each is any, so a number compiles where a string is required."
+    },
+    {
+      "overlay": "solutions/first-occurrence-only",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Replaces each placeholder once with String.prototype.replace and a string pattern, so the second {amount} in invoice.due stays."
+    },
+    {
+      "overlay": "solutions/dollar-patterns",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Uses replaceAll with the value as the replacement string, so $& and $$ in a value are expanded instead of inserted as given."
+    },
+    {
+      "overlay": "solutions/empty-value-kept",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "Falls back to the placeholder with || instead of ??, so an empty value leaves {name} in the text."
+    },
+    {
+      "overlay": "solutions/senders-unchanged",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "A correct render, but the two senders still concatenate their old wording."
+    },
+    {
+      "overlay": "solutions/changes-subject",
+      "expectFail": [
+        "public-tests"
+      ],
+      "note": "A correct renderer, but subjectFor gains its own subject for auth.signedOut, so the existing subject test fails."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Passes minutes to render as a number: runs correctly because Node.js strips types and replace stringifies it, but does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "A correct renderer that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

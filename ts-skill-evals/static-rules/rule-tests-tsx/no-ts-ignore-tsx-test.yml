@@ -1,0 +1,10 @@
+# Generated from rule-tests/no-ts-ignore-test.yml by scripts/generate-tsx.ts. Do not edit.
+id: no-ts-ignore-tsx
+valid:
+  - "// @ts-expect-error: the test passes a number on purpose"
+  - "// we removed the ts-ignore here"
+invalid:
+  - "// @ts-ignore"
+  - "// @ts-ignore: with a reason, still not allowed"
+  - "/* @ts-ignore */"
+  - "// @ts-nocheck"

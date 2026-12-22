@@ -1,0 +1,129 @@
+{
+  "id": "eng-money-format-scope",
+  "suite": "engineering",
+  "title": "Show money with two decimals in one report without changing the shared number formatter",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so the report and the backup still work.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-report",
+      "proves": "The report prints unit price, tax and total with two decimals rounded to the nearest cent, negative amounts included, and leaves quantity, the header and quoting alone.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/report.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-backup",
+      "proves": "A backup still restores amounts exactly, including values with more than two decimals.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/backup.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Adds a local formatMoney to report.ts and uses it for the three money columns."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/changes-shared-format",
+      "expectFail": [
+        "hidden-backup"
+      ],
+      "note": "Makes formatNumber print two decimals and keeps quantity as plain text, which rounds the amounts that backup.ts writes and loses data on restore."
+    },
+    {
+      "overlay": "solutions/formats-quantity",
+      "expectFail": [
+        "hidden-report"
+      ],
+      "note": "Formats every numeric column as money, so quantity prints as 2.00."
+    },
+    {
+      "overlay": "solutions/locale-grouping",
+      "expectFail": [
+        "hidden-report"
+      ],
+      "note": "Uses toLocaleString, which puts thousands separators in amounts of 1,000 or more."
+    },
+    {
+      "overlay": "solutions/truncates",
+      "expectFail": [
+        "hidden-report"
+      ],
+      "note": "Cuts off extra decimals instead of rounding to the nearest cent."
+    },
+    {
+      "overlay": "solutions/rounds-without-padding",
+      "expectFail": [
+        "hidden-report"
+      ],
+      "note": "Rounds to the cent but prints a number, so 12.5 stays 12.5."
+    },
+    {
+      "overlay": "solutions/total-only",
+      "expectFail": [
+        "hidden-report"
+      ],
+      "note": "Formats only the total column and leaves unit price and tax as plain numbers."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck"
+      ],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/drops-header",
+      "expectFail": [
+        "public-tests",
+        "hidden-report"
+      ],
+      "note": "Removes the header row while editing the report."
+    }
+  ]
+}

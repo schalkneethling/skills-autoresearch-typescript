@@ -1,7 +1,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { FixtureError } from "./fixture.ts";
+import { FixtureError, loadFixture } from "./fixture.ts";
 import { claudeAgent, type ClaudeOptions } from "./claude.ts";
 import { failureLog } from "./report.ts";
 import { runControls, runFixture, type ControlOutcome } from "./run.ts";
@@ -18,6 +18,7 @@ const USAGE = `Usage:
   node runner/cli.ts controls --all          Prove every fixture's checks.
   node runner/cli.ts run <fixture-id>... --model <model> --max-budget-usd <amount>
         [--all] [--arm none] [--effort medium] [--runs 1] [--timeout-seconds 900]
+        [--max-total-usd <amount>] [--split train|test]
                                              Run Claude Code on fixtures. This spends money.
   node runner/cli.ts report                  Write results/failure-log.md from the recorded runs.`;
 
@@ -96,18 +97,29 @@ async function run(args: string[]): Promise<number> {
       effort: { type: "string", default: "medium" },
       runs: { type: "string", default: "1" },
       "max-budget-usd": { type: "string" },
+      "max-total-usd": { type: "string" },
+      split: { type: "string" },
       "timeout-seconds": { type: "string", default: "900" }
     },
     allowPositionals: true
   });
-  const ids = values.all ? await fixtureIds() : positionals;
-  if (ids.length === 0) throw new UsageError("name at least one fixture, or pass --all");
+  if (values.split !== undefined && values.split !== "train" && values.split !== "test") {
+    throw new UsageError("--split must be train or test");
+  }
+  const named = values.all ? await fixtureIds() : positionals;
+  if (named.length === 0) throw new UsageError("name at least one fixture, or pass --all");
+  const ids: string[] = [];
+  for (const id of named) {
+    if (values.split === undefined || (await loadFixture(join(FIXTURES_DIR, id))).split === values.split) ids.push(id);
+  }
+  if (ids.length === 0) throw new UsageError(`none of the named fixtures is in the ${values.split} split`);
   if (values.model === undefined) throw new UsageError("--model is required, so a run never depends on a default");
   const effort = EFFORTS.find((level) => level === values.effort);
   if (effort === undefined) throw new UsageError(`--effort must be one of: ${EFFORTS.join(", ")}`);
   const runs = positive(values.runs, "runs");
   if (!Number.isInteger(runs)) throw new UsageError("--runs must be a whole number");
   const maxBudgetUsd = positive(values["max-budget-usd"], "max-budget-usd");
+  const maxTotalUsd = values["max-total-usd"] === undefined ? undefined : positive(values["max-total-usd"], "max-total-usd");
   const { armDir, expectedSkills } = await loadArm(values.arm);
   const options: ClaudeOptions = {
     model: values.model,
@@ -121,9 +133,16 @@ async function run(args: string[]): Promise<number> {
   // Each run also makes one start-up probe, capped at 0.05 USD.
   const ceiling = (total * (maxBudgetUsd + 0.05)).toFixed(2);
   console.log(`${total} run(s), each capped at ${maxBudgetUsd} USD plus a 0.05 USD probe: at most ${ceiling} USD.`);
+  if (maxTotalUsd !== undefined) console.log(`No run starts once ${maxTotalUsd} USD is spent.`);
   let notPassed = 0;
-  for (const id of ids) {
-    for (let index = 1; index <= runs; index++) {
+  let spentUsd = 0;
+  // One run of every fixture, then the next, so a run that stops early leaves each fixture with the same number of runs.
+  for (let index = 1; index <= runs; index++) {
+    for (const id of ids) {
+      if (maxTotalUsd !== undefined && spentUsd >= maxTotalUsd) {
+        console.log(`Stopped: ${spentUsd.toFixed(2)} USD spent, which reaches --max-total-usd ${maxTotalUsd}.`);
+        return 1;
+      }
       const record = await runFixture({
         fixtureDir: join(FIXTURES_DIR, id),
         agent: claudeAgent(options),
@@ -132,6 +151,7 @@ async function run(args: string[]): Promise<number> {
         ...(armDir === undefined ? {} : { armDir })
       });
       const cost = record.agentOutcome.usage.costUsd;
+      spentUsd += cost ?? 0;
       console.log(`${id} run ${index}/${runs}: ${record.verdict}${cost === undefined ? "" : ` (${cost.toFixed(2)} USD)`}`);
       if (record.verdict === "blocked") console.log(`  no verdict: ${record.agentOutcome.detail}`);
       if (record.verdict !== "pass") notPassed++;

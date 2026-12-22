@@ -8,6 +8,8 @@ export type Command = readonly [string, ...string[]];
  */
 export type Visibility = "public" | "hidden";
 
+export type Split = "train" | "test";
+
 export interface CheckSpec {
   id: string;
   /** What the check proves, in one sentence. Shown in the failure log. */
@@ -31,6 +33,11 @@ export interface FixtureSpec {
   id: string;
   suite: "setup" | "engineering" | "review" | "integrated";
   title: string;
+  /**
+   * - `train`: anyone tuning a skill may read this fixture and its failures.
+   * - `test`: held out. Its runs are scored, but nobody tuning a skill reads its task, solutions or failure details.
+   */
+  split: Split;
   /** File, relative to the fixture, holding the task prompt given to the agent. */
   taskFile: string;
   /** Commands run in the workspace before the agent starts, such as installing dependencies. */
@@ -74,11 +81,24 @@ export interface AgentOutcome {
   usage: AgentUsage;
 }
 
+/** One match of a static rule on a line the change added. */
+export interface RuleFinding {
+  ruleId: string;
+  /** The rule's severity as ast-grep reports it, such as `error` or `warning`. */
+  severity: string;
+  /** Path relative to the workspace, with forward slashes. */
+  file: string;
+  /** Line in the changed file, counted from 1. */
+  line: number;
+}
+
 export interface RunRecord {
   runId: string;
   startedAt: string;
   fixtureId: string;
   suite: FixtureSpec["suite"];
+  /** The fixture's split. Absent in records made before fixtures had one; read those as `train`. */
+  split?: Split;
   /** Which guidance the agent had, such as `none` or `microsoft`. Controls use `control`. */
   arm: string;
   /** Who produced the change, such as `claude`, `overlay:solutions/reference` or `noop`. */
@@ -90,6 +110,13 @@ export interface RunRecord {
   /** Changed files that match none of the fixture's `allowedWrites`. */
   outOfScopeFiles: readonly string[];
   checks: readonly CheckResult[];
+  /**
+   * Static-rule matches on lines the change added. They describe the quality of a change and do not
+   * decide the verdict. Absent in records made before the rules existed, and when `ruleScanError` is set.
+   */
+  ruleFindings?: readonly RuleFinding[];
+  /** Why the static rules could not run. Set instead of `ruleFindings`, so a missing scan is never read as clean. */
+  ruleScanError?: string;
   /**
    * - `pass`: every check passed and every write was in scope.
    * - `fail`: a check failed or a write was out of scope.

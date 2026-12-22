@@ -1,0 +1,12 @@
+id: no-inferrable-annotation
+valid:
+  - "const name = 'a';"
+  - "let plan: Plan = 'free';"
+  - "let count: number | undefined = 5;"
+  - "let total: number = sum(items);"
+  - "function f(retries: number = 3) {}"
+invalid:
+  - "const name: string = 'a';"
+  - "let count: number = 5;"
+  - "const on: boolean = true;"
+  - "const label: string = `x`;"

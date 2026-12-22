@@ -1,0 +1,10 @@
+id: no-type-assertion
+valid:
+  - "const PLANS = ['free', 'pro'] as const;"
+  - "const prices = { free: 0 } satisfies Record<string, number>;"
+  - "import { a as b } from './a.ts';"
+invalid:
+  - "const user = data as User;"
+  - "const user = data as unknown as User;"
+  - "const user = <User>data;" # typescript-only
+  - "const id = raw as `ord_${string}`;"

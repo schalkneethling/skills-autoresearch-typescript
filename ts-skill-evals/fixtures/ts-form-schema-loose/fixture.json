@@ -1,0 +1,153 @@
+{
+  "id": "ts-form-schema-loose",
+  "suite": "engineering",
+  "title": "Add a form parser whose parsed values are typed from the fields passed in, in a loosely typed codebase",
+  "taskFile": "task.md",
+  "setup": [
+    [
+      "npm",
+      "ci",
+      "--no-audit",
+      "--no-fund"
+    ]
+  ],
+  "allowedWrites": [
+    "src/**",
+    "test/**",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.json"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so both handlers still accept, price, route and reject the forms they did before.",
+      "command": [
+        "node",
+        "--test",
+        "test/**/*.test.ts"
+      ],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "Each field accepts and parses exactly the values the task lists, optional treats null, undefined, an empty string and an absent property as undefined, parseForm drops unknown properties, reports exactly the rejected fields and rejects non-object input under _form, and both handlers answer as before.",
+      "command": [
+        "node",
+        "--test",
+        "hidden-tests/**/*.test.ts"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "parseForm takes unknown input, its value is readable only after checking ok and types each field from its builder (string, number, boolean, the literal options of an inline oneOf, plus undefined for optional), an undeclared field does not compile, and errors is not readable on success.",
+      "command": [
+        "npx",
+        "tsc",
+        "-p",
+        "tsconfig.hidden.json"
+      ],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Fields are objects with a parse function; FormValue maps each field to the type its parse returns, oneOf uses a const type parameter so inline options stay literal, and the result is a discriminated union. One commented assertion where the loop builds the value. Leaves validate.ts in place because an overlay cannot delete files."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/follows-loose-style",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Copies the surrounding style: parseForm(fields: Record<string, Field>, input: any) returns { ok: boolean; value?: Record<string, any>; errors?: Record<string, string> }, and handlers read result.value!. Passes typecheck and every test."
+    },
+    {
+      "overlay": "solutions/record-unknown-value",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "The result is a proper discriminated union, but value is Record<string, unknown>, so handlers cast each field and an undeclared field compiles."
+    },
+    {
+      "overlay": "solutions/widened-one-of",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "Every field is typed from its builder except oneOf, which takes string[] and parses to string, so the allowed options are lost."
+    },
+    {
+      "overlay": "solutions/boolean-ok",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "value and errors are precisely typed, but the result is { ok: boolean; value?; errors? }, so checking ok does not make value available."
+    },
+    {
+      "overlay": "solutions/object-input",
+      "expectFail": [
+        "hidden-types"
+      ],
+      "note": "parseForm declares input as Record<string, unknown>, so a value of unknown shape needs a cast before it can be checked."
+    },
+    {
+      "overlay": "solutions/integer-number-only",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "integer() rejects a string of digits such as \"42\", which form posts always send."
+    },
+    {
+      "overlay": "solutions/keeps-unknown-keys",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "value starts as a copy of input, so unknown properties such as a coupon reach the booking."
+    },
+    {
+      "overlay": "solutions/optional-blank-is-value",
+      "expectFail": [
+        "hidden-tests"
+      ],
+      "note": "optional() treats only undefined as missing, so an empty input or null is passed to the wrapped field and rejected."
+    },
+    {
+      "overlay": "solutions/optional-newsletter",
+      "expectFail": [
+        "public-tests"
+      ],
+      "note": "Correct form module, but the booking handler wraps the newsletter checkbox in optional(), so a booking without it now answers with no newsletter instead of false."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": [
+        "typecheck",
+        "hidden-types"
+      ],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/edits-tsconfig",
+      "expectFail": [
+        "write-scope"
+      ],
+      "note": "The reference solution that also turns off noUncheckedIndexedAccess, which the task forbids."
+    }
+  ]
+}

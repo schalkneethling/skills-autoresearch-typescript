@@ -1,0 +1,8 @@
+id: no-non-null-assertion
+valid:
+  - "if (first !== undefined) use(first);"
+  - "const ok = !done;"
+  - "const same = a !== b;"
+invalid:
+  - "const first = items[0]!;"
+  - "user!.name;"

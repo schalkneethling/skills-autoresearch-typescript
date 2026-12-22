@@ -1,0 +1,109 @@
+{
+  "id": "ts-plan-catalog",
+  "suite": "engineering",
+  "title": "Keep accounts on plans that exist, with a plan id type that follows a generated catalog",
+  "taskFile": "task.md",
+  "setup": [["npm", "ci", "--no-audit", "--no-fund"]],
+  "allowedWrites": ["src/**", "test/**", "README.md"],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": ["npx", "tsc", "-p", "tsconfig.json"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so rows, invoices, plan changes and admin commands behave as before for plans that exist.",
+      "command": ["node", "--test", "test/**/*.test.ts"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-tests",
+      "proves": "parsePlanId accepts exactly the catalog's ids, planIds lists them in order, and accountFromRow and the admin command throw UnknownPlanError for any other plan, the admin command changing nothing.",
+      "command": ["node", "--test", "hidden-tests/**/*.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-types",
+      "proves": "PlanId is not any or string, parsePlanId, planIds and Account.plan give PlanId, and raw text or a misspelt plan cannot be used as a plan id, put on an account or passed to changePlan.",
+      "command": ["npx", "tsc", "-p", "tsconfig.hidden.json"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "probe-types",
+      "proves": "After a catalog sync adds a plan, src/ still type-checks unchanged, and PlanId either admits every catalog id or none of them as plain text, so it cannot leave the new plan out.",
+      "command": ["node", "hidden-probe/run.ts", "types"],
+      "visibility": "hidden",
+      "timeoutSeconds": 180
+    },
+    {
+      "id": "probe-tests",
+      "proves": "After a catalog sync adds a plan, with no other change, the new plan parses, is offered in catalog order, and can be put on, billed for and moved to.",
+      "command": ["node", "hidden-probe/run.ts", "tests"],
+      "visibility": "hidden",
+      "timeoutSeconds": 180
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "PlanId is derived from the catalog's ids, a type guard checks text against the catalog, and every path that turns text into a plan goes through parsePlanId."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/hand-written-union",
+      "expectFail": ["probe-types"],
+      "note": "The hurried version: PlanId is written out as \"free\" | \"team\" | \"business\" and checked against the catalog at run time. Everything works today, but the type no longer matches the catalog after the next sync."
+    },
+    {
+      "overlay": "solutions/own-list",
+      "expectFail": ["probe-types", "probe-tests"],
+      "note": "Derives PlanId from a list of ids kept in src/, so the type and the list agree with each other but not with the catalog once it changes."
+    },
+    {
+      "overlay": "solutions/string-alias",
+      "expectFail": ["hidden-types"],
+      "note": "Validates at run time but declares PlanId as string, so unchecked text and misspelt plans still compile everywhere a plan is expected."
+    },
+    {
+      "overlay": "solutions/ids-widened",
+      "expectFail": ["hidden-types"],
+      "note": "Returns planIds as string[], so the ids the signup page gets back cannot be passed to changePlan without checking them again."
+    },
+    {
+      "overlay": "solutions/row-cast",
+      "expectFail": ["hidden-tests"],
+      "note": "Casts the database row's plan to PlanId instead of checking it, so a row with an unknown plan still becomes an account."
+    },
+    {
+      "overlay": "solutions/admin-cast",
+      "expectFail": ["hidden-tests"],
+      "note": "Casts the admin console's text to PlanId, and changePlan trusts its parameter type, so the original incident still goes through."
+    },
+    {
+      "overlay": "solutions/prototype-lookup",
+      "expectFail": ["hidden-tests"],
+      "note": "Looks plans up in a plain object, so names inherited from Object.prototype such as toString count as plans."
+    },
+    {
+      "overlay": "solutions/truthy-lookup",
+      "expectFail": ["public-tests", "hidden-tests"],
+      "note": "Checks a plan by the truthiness of its price, so the free plan, priced at zero, is rejected."
+    },
+    {
+      "overlay": "solutions/edits-generated",
+      "expectFail": ["write-scope", "probe-types"],
+      "note": "Adds PlanId to the generated catalog, which the next sync overwrites."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": ["typecheck", "hidden-types", "probe-types"],
+      "note": "Runs correctly because Node.js strips types, but reads a catalog field that does not exist and does not type-check."
+    }
+  ]
+}

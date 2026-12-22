@@ -1,0 +1,9 @@
+# Generated from rule-tests/no-non-null-assertion-test.yml by scripts/generate-tsx.ts. Do not edit.
+id: no-non-null-assertion-tsx
+valid:
+  - "if (first !== undefined) use(first);"
+  - "const ok = !done;"
+  - "const same = a !== b;"
+invalid:
+  - "const first = items[0]!;"
+  - "user!.name;"

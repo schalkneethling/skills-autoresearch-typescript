@@ -15,5 +15,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["runner/**/*.ts"]
+  "include": ["runner/**/*.ts", "static-rules/scripts/**/*.ts"]
 }

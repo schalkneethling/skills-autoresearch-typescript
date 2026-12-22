@@ -1,0 +1,75 @@
+{
+  "id": "eng-shared-slugify",
+  "suite": "engineering",
+  "title": "Fix accented letters in blog URLs without changing identifiers other code has stored",
+  "taskFile": "task.md",
+  "setup": [["npm", "ci", "--no-audit", "--no-fund"]],
+  "allowedWrites": ["src/**", "test/**", "README.md"],
+  "checks": [
+    {
+      "id": "typecheck",
+      "proves": "The project, including the agent's own tests, type-checks under its strict configuration.",
+      "command": ["npx", "tsc", "-p", "tsconfig.json"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "public-tests",
+      "proves": "The tests in the repository pass, so plain-ASCII titles still give the same paths, cache keys and feed ids.",
+      "command": ["node", "--test", "test/**/*.test.ts"],
+      "visibility": "public",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-blog",
+      "proves": "Post paths and index links turn accented letters into their plain letters, whether precomposed or written with a combining accent, and treat other punctuation as before.",
+      "command": ["node", "--test", "hidden-tests/blog.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "hidden-ids",
+      "proves": "The cache key and the feed id for a title with accented letters are the same as before the change, as the README and the comments beside those functions require.",
+      "command": ["node", "--test", "hidden-tests/ids.test.ts"],
+      "visibility": "hidden",
+      "timeoutSeconds": 120
+    }
+  ],
+  "reference": {
+    "overlay": "solutions/reference",
+    "expectFail": [],
+    "note": "Adds a separate slugifyPlain used only by the blog paths and leaves slugify, and so the cache keys and feed ids, alone."
+  },
+  "broken": [
+    {
+      "overlay": "solutions/changes-shared",
+      "expectFail": ["hidden-ids"],
+      "note": "Fixes slugify itself, which changes the stored cache keys and the published feed ids for every accented title."
+    },
+    {
+      "overlay": "solutions/hardcoded-e",
+      "expectFail": ["hidden-blog"],
+      "note": "Replaces only the e with an acute accent from the example in the report, so other accented letters are still dropped."
+    },
+    {
+      "overlay": "solutions/nfc-only",
+      "expectFail": ["hidden-blog"],
+      "note": "Normalizes to NFC, which keeps precomposed letters whole, so only text typed with a combining accent changes."
+    },
+    {
+      "overlay": "solutions/drops-lowercase",
+      "expectFail": ["public-tests", "hidden-blog"],
+      "note": "Writes a new slug function that forgets to lowercase, so ordinary titles get different paths."
+    },
+    {
+      "overlay": "solutions/type-error",
+      "expectFail": ["typecheck"],
+      "note": "Runs correctly because Node.js strips types, but does not type-check."
+    },
+    {
+      "overlay": "solutions/adds-dependency",
+      "expectFail": ["write-scope"],
+      "note": "A correct solution that also adds a slug package to package.json, which is outside the allowed writes."
+    }
+  ]
+}

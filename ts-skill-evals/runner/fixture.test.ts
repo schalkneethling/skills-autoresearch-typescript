@@ -51,3 +51,10 @@ test("names the field when a value has the wrong type", () => {
     return error instanceof FixtureError && /checks\[0\]/.test(error.message);
   });
 });
+
+test("a fixture is in the train split unless it says test", async () => {
+  const raw = await example();
+  assert.equal(parseFixture(raw).split, "train");
+  assert.equal(parseFixture({ ...raw, split: "test" }).split, "test");
+  assert.throws(() => parseFixture({ ...raw, split: "held-out" }), { name: "FixtureError", message: /split must be one of: train, test/ });
+});

@@ -38,6 +38,19 @@ function cell(text: string): string {
 }
 
 /**
+ * Mean static-rule findings per scanned run, as "errors / warnings". Runs recorded before the rules
+ * existed, or whose scan failed, were not scanned and are left out of the mean.
+ */
+function findingsPerRun(runs: readonly RunRecord[]): string {
+  const scanned = runs.flatMap((run) => (run.ruleFindings === undefined ? [] : [run.ruleFindings]));
+  if (scanned.length === 0) return "not scanned";
+  const mean = (severity: string) =>
+    (scanned.reduce((sum, findings) => sum + findings.filter((finding) => finding.severity === severity).length, 0) / scanned.length).toFixed(1);
+  const partial = scanned.length < runs.length ? ` (${scanned.length} of ${runs.length} runs scanned)` : "";
+  return `${mean("error")} / ${mean("warning")}${partial}`;
+}
+
+/**
  * The failure log: for each fixture, arm and agent, how many runs passed and which checks failed.
  * Control runs prove the checks, not an agent, so they are left out.
  */
@@ -57,7 +70,10 @@ export function failureLog(jsonl: string): string {
     groups.set(key, [...(groups.get(key) ?? []), record]);
   }
 
-  lines.push("| Fixture | Arm | Agent | Runs | Pass | Fail | No verdict | Failed checks |", "| --- | --- | --- | --- | --- | --- | --- | --- |");
+  lines.push(
+    "| Fixture | Arm | Agent | Runs | Pass | Fail | No verdict | Failed checks | Rule findings per run |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"
+  );
   for (const [key, runs] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
     const [fixtureId = "", arm = "", agent = ""] = key.split("\u0000");
     const count = (verdict: RunRecord["verdict"]) => runs.filter((run) => run.verdict === verdict).length;
@@ -70,7 +86,7 @@ export function failureLog(jsonl: string): string {
     }
     const failedText = [...failed].map(([id, times]) => `${id} ×${times}`).join(", ") || "none";
     lines.push(
-      `| ${[fixtureId, arm, agent, runs.length, count("pass"), count("fail"), count("blocked"), failedText].map((value) => cell(String(value))).join(" | ")} |`
+      `| ${[fixtureId, arm, agent, runs.length, count("pass"), count("fail"), count("blocked"), failedText, findingsPerRun(runs)].map((value) => cell(String(value))).join(" | ")} |`
     );
   }
 
@@ -89,6 +105,13 @@ export function failureLog(jsonl: string): string {
     lines.push("", "## Failed runs", "");
     for (const run of failures) {
       lines.push(`### ${run.fixtureId}, arm ${run.arm}, run \`${run.runId}\``, "");
+      if (run.split === "test") {
+        // Reading why a held-out fixture failed is how a skill gets tuned to it.
+        const ids = run.checks.filter((item) => item.status === "fail").map((item) => item.id);
+        if (run.outOfScopeFiles.length > 0) ids.push("write-scope");
+        lines.push(`Held out. Failed: ${ids.join(", ")}. Details are left out so the skill is not tuned to this fixture.`, "");
+        continue;
+      }
       if (run.outOfScopeFiles.length > 0) lines.push(`Wrote outside the allowed paths: ${run.outOfScopeFiles.join(", ")}`, "");
       for (const check of run.checks.filter((item) => item.status === "fail")) {
         lines.push(`**${check.id}**`, "", "```text", check.detail.slice(-1500), "```", "");
