@@ -80,7 +80,11 @@ The failure log names the checks a held-out run failed and leaves out the detail
 
 A rule may be silenced on one line, but only with a reason: `// ast-grep-ignore: <rule-id> -- <reason>`. A comment cannot silence `suppression-needs-reason` for itself.
 
-The rules do not depend on the runner or on any skill, so they work alone in continuous integration (CI). Copy `sgconfig.yml`, `rules/` and `rules-tsx/` into a project and run `ast-grep scan`; it exits with 1 when an error-level rule matches.
+The rules need neither the runner nor a model to run, so continuous integration (CI) can run them. Copy `sgconfig.yml`, `rules/` and `rules-tsx/` into a project and run `ast-grep scan`; it exits with 1 when an error-level rule matches.
+
+### The skill and the rules are one unit
+
+Use the `typescript-types` skill and these rules together. The skill guides how the agent writes types, and tells it to run the rules and what to do when one flags a line; the rules check the result the same way every time, for the agent and in CI. Every result reported for the skill was measured with both in place, in the arm `typescript-types-v3-rules`. Using only one of the two is not supported, and those results do not carry over: the skill in its current form has not been measured without the rules, and the rules alone do not teach an agent how to model types.
 
 ast-grep allows one language per rule and rejects two rules with the same id, so each rule has a TSX copy whose id ends in `-tsx`. A suppression comment in a `.tsx` file names that id, for example `no-explicit-any-tsx`. A line in a rule or test that ends with `# typescript-only` is left out of the copy; `<Foo>value` is the one case, because it is JSX in a `.tsx` file.
 

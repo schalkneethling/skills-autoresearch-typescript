@@ -147,7 +147,7 @@ Sometimes the code just above has already made a fact true that the compiler can
 ## Self-check before finishing
 
 1. Run the project's type check (`tsc --noEmit` or its script) and its tests.
-2. If the project has static rules, run them (for ast-grep: `ast-grep scan`, with the project's config). Lines you added or edited must have no findings. Fix the code instead of silencing a rule. The one exception is the explained cast described above, where the surrounding code has already made the type true; every suppression needs a reason. If the project has no static rules, search your diff for `any`, ` as `, `!` and `@ts-` comments instead. Each one that remains should be a verified cast in one small function, not a silenced error.
+2. If the project has static rules, run them (for ast-grep: `ast-grep scan`, with the project's config). Lines you added or edited must have no findings. Fix the code instead of silencing a rule. The one exception is the explained cast described above, where the surrounding code has already made the type true; every suppression needs a reason.
 3. For each union you branch on, ask: if someone adds a case tomorrow, does every place that needs a decision fail to compile? Look for `default` branches and `?? fallback` lookups that would swallow it.
 4. For each new `string` or `number` parameter or field, ask whether only some values are valid, or whether it could be confused with another id. If so, use a union or a brand.
 5. Check that external data enters through a parser that takes `unknown`, not through `as`.
