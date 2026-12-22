@@ -113,7 +113,13 @@ export function parseStream(stdout: string): ClaudeStream {
       stream.result = {
         // `subtype` can read "success" on a failed run, so `is_error` is the field that decides.
         isError: event["is_error"] === true,
-        text: typeof event["result"] === "string" ? event["result"] : "",
+        // Some errors, such as running out of budget, carry no message. The subtype is then the only reason given.
+        text:
+          typeof event["result"] === "string" && event["result"] !== ""
+            ? event["result"]
+            : event["is_error"] === true && typeof event["subtype"] === "string"
+              ? `(no message; result subtype: ${event["subtype"]})`
+              : "",
         usage,
         permissionDenials: Array.isArray(event["permission_denials"]) ? event["permission_denials"].length : 0
       };
@@ -165,9 +171,15 @@ function command(options: ClaudeOptions, extra: readonly string[]): Command {
   ];
 }
 
+/**
+ * The most the start-up probe may spend. A probe that runs out of budget blocks the run, and 0.05 USD was too
+ * little for the most expensive model, so this leaves room. The probe's cost is not counted in a run's cost.
+ */
+export const PROBE_BUDGET_USD = 0.25;
+
 /** Asks a fresh, empty-toolbox Claude Code what it loads by default. Reads start-up only; the reply is discarded. */
 async function baselineSkills(options: ClaudeOptions, configDir: string, cwd: string): Promise<string[] | string> {
-  const probe = await exec(command({ ...options, maxBudgetUsd: 0.05 }, ["--tools", ""]), {
+  const probe = await exec(command({ ...options, maxBudgetUsd: PROBE_BUDGET_USD }, ["--tools", ""]), {
     cwd,
     timeoutSeconds: 120,
     env: { CLAUDE_CONFIG_DIR: configDir },

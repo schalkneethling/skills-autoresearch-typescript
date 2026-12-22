@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { FixtureError, loadFixture } from "./fixture.ts";
-import { claudeAgent, type ClaudeOptions } from "./claude.ts";
+import { claudeAgent, PROBE_BUDGET_USD, type ClaudeOptions } from "./claude.ts";
 import { failureLog } from "./report.ts";
 import { runControls, runFixture, type ControlOutcome } from "./run.ts";
 import { directoryExists } from "./workspace.ts";
@@ -130,9 +130,11 @@ async function run(args: string[]): Promise<number> {
   };
 
   const total = ids.length * runs;
-  // Each run also makes one start-up probe, capped at 0.05 USD.
-  const ceiling = (total * (maxBudgetUsd + 0.05)).toFixed(2);
-  console.log(`${total} run(s), each capped at ${maxBudgetUsd} USD plus a 0.05 USD probe: at most ${ceiling} USD.`);
+  // Each run also makes one start-up probe with its own budget.
+  const ceiling = (total * (maxBudgetUsd + PROBE_BUDGET_USD)).toFixed(2);
+  console.log(
+    `${total} run(s), each capped at ${maxBudgetUsd} USD plus a ${PROBE_BUDGET_USD} USD probe: at most ${ceiling} USD.`
+  );
   if (maxTotalUsd !== undefined) console.log(`No run starts once ${maxTotalUsd} USD is spent.`);
   let notPassed = 0;
   let spentUsd = 0;

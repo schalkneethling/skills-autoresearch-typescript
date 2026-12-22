@@ -80,3 +80,9 @@ test("requires exactly the arm's skills to be added", () => {
   assert.deepEqual(contamination(withArm, ["debug", "verify"], ["typescript-strict"]), []);
   assert.equal(contamination(clean, ["debug", "verify"], ["typescript-strict"]).length, 1);
 });
+
+test("names the result subtype when an error carries no message", () => {
+  const { result: _message, ...withoutMessage } = resultEvent;
+  const silent = { ...withoutMessage, is_error: true, subtype: "error_max_budget_usd" };
+  assert.equal(parseStream(lines(initEvent, silent)).result?.text, "(no message; result subtype: error_max_budget_usd)");
+});

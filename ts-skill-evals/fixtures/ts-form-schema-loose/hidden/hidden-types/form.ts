@@ -49,7 +49,9 @@ export function signUp(body: unknown): void {
     void [name, nameAsNumber, seats, seatsAsString, newsletter, newsletterAsString];
     void [notes, notesAsString];
   } else {
-    const message: string | undefined = result.errors.name;
+    // The task describes two shapes of `errors`: one message per rejected field, or `_form` alone.
+    // A single object with optional properties and a union of the two shapes both model that, so both are accepted.
+    const message: string | undefined = "name" in result.errors ? result.errors.name : undefined;
     // @ts-expect-error a failed result has no value
     void result.value.name;
     void message;
