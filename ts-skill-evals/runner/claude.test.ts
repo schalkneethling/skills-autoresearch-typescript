@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { contamination, parseStream, type ClaudeInit } from "./claude.ts";
+import { contamination, parseStream, withProbeCost, type ClaudeInit } from "./claude.ts";
 
 // Field names below are the ones Claude Code 2.1.346 printed for `--output-format stream-json --verbose`.
 const initEvent = {
@@ -85,4 +85,11 @@ test("names the result subtype when an error carries no message", () => {
   const { result: _message, ...withoutMessage } = resultEvent;
   const silent = { ...withoutMessage, is_error: true, subtype: "error_max_budget_usd" };
   assert.equal(parseStream(lines(initEvent, silent)).result?.text, "(no message; result subtype: error_max_budget_usd)");
+});
+
+test("records the probe's cost beside the run's own cost", () => {
+  assert.deepEqual(withProbeCost({ costUsd: 0.4 }, 0.03), { costUsd: 0.4, probeCostUsd: 0.03 });
+  // A blocked run has no cost of its own, but its probe was still paid for.
+  assert.deepEqual(withProbeCost({}, 0.03), { probeCostUsd: 0.03 });
+  assert.deepEqual(withProbeCost({ costUsd: 0.4 }, undefined), { costUsd: 0.4 });
 });

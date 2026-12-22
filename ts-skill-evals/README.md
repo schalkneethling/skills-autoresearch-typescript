@@ -34,7 +34,7 @@ Proves one fixture: the untouched repository must fail, the reference solution m
 npm run agent -- --all --model sonnet --max-budget-usd 1
 ```
 
-Runs Claude Code on every fixture. The `agent` script wraps `node runner/cli.ts run` in `varlock run`, which reads the sign-in token from 1Password and sets it for that one command. **This spends money.** It prints the most it can spend before it starts. `--model` is required so a run never depends on a default. Other options: `--arm`, `--effort`, `--runs`, `--timeout-seconds`, `--split train|test`, and `--max-total-usd`, which starts no further run once that much is spent. `--max-budget-usd` limits one run; `--max-total-usd` limits the whole command. With `--runs`, every fixture runs once before any runs twice, so a command that stops early leaves each fixture with the same number of runs.
+Runs Claude Code on every fixture. The `agent` script wraps `node runner/cli.ts run` in `varlock run`, which reads the sign-in token from 1Password and sets it for that one command. **This spends money.** It prints the most it can spend before it starts. `--model` is required so a run never depends on a default. Other options: `--arm`, `--effort`, `--runs`, `--timeout-seconds`, `--split train|test`, and `--max-total-usd`, which starts no further run once that much is spent. `--max-budget-usd` limits one run; `--max-total-usd` limits the whole command. Before each run the runner makes one small start-up check with its own budget of 0.25 USD; its cost counts towards `--max-total-usd`, as does the cost of a run that ends blocked. With `--runs`, every fixture runs once before any runs twice, so a command that stops early leaves each fixture with the same number of runs.
 
 ```bash
 node runner/cli.ts report

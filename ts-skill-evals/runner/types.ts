@@ -70,6 +70,8 @@ export interface AgentUsage {
   inputTokens?: number;
   outputTokens?: number;
   costUsd?: number;
+  /** What the start-up probe before the run cost. Kept apart from `costUsd` so that stays the cost of the agent's own work. */
+  probeCostUsd?: number;
   turns?: number;
 }
 

@@ -173,12 +173,20 @@ function command(options: ClaudeOptions, extra: readonly string[]): Command {
 
 /**
  * The most the start-up probe may spend. A probe that runs out of budget blocks the run, and 0.05 USD was too
- * little for the most expensive model, so this leaves room. The probe's cost is not counted in a run's cost.
+ * little for the most expensive model, so this leaves room. A run records what its probe cost as `probeCostUsd`.
  */
 export const PROBE_BUDGET_USD = 0.25;
 
+/** What the start-up probe found: the skills loaded by default, or why it could not tell. */
+type Baseline = ({ skills: string[] } | { problem: string }) & { costUsd: number | undefined };
+
+/** Adds the probe's cost to a run's usage. A run that was blocked has still spent this money. */
+export function withProbeCost(usage: AgentUsage, probeCostUsd: number | undefined): AgentUsage {
+  return probeCostUsd === undefined ? usage : { ...usage, probeCostUsd };
+}
+
 /** Asks a fresh, empty-toolbox Claude Code what it loads by default. Reads start-up only; the reply is discarded. */
-async function baselineSkills(options: ClaudeOptions, configDir: string, cwd: string): Promise<string[] | string> {
+async function baselineSkills(options: ClaudeOptions, configDir: string, cwd: string): Promise<Baseline> {
   const probe = await exec(command({ ...options, maxBudgetUsd: PROBE_BUDGET_USD }, ["--tools", ""]), {
     cwd,
     timeoutSeconds: 120,
@@ -187,9 +195,13 @@ async function baselineSkills(options: ClaudeOptions, configDir: string, cwd: st
     input: "Reply with the single word: ok"
   });
   const { init, result } = parseStream(probe.stdout);
-  if (init === null) return `Claude Code printed no start-up event: ${probe.startError ?? outputTail(probe, 400)}`;
-  if (result?.isError) return `Claude Code could not run: ${result.text}`;
-  return init.skills;
+  // A probe that fails has usually still been charged for, so its cost is reported either way.
+  const costUsd = result?.usage.costUsd;
+  if (init === null) {
+    return { problem: `Claude Code printed no start-up event: ${probe.startError ?? outputTail(probe, 400)}`, costUsd };
+  }
+  if (result?.isError) return { problem: `Claude Code could not run: ${result.text}`, costUsd };
+  return { skills: init.skills, costUsd };
 }
 
 /**
@@ -205,14 +217,17 @@ export function claudeAgent(options: ClaudeOptions): Agent {
     run: async (workspace, task): Promise<AgentRun> => {
       const started = Date.now();
       const scratch = await mkdtemp(join(tmpdir(), "ts-skill-evals-claude-"));
-      const blocked = (detail: string, artifacts: Record<string, string> = {}): AgentRun => ({
-        outcome: { completed: false, detail, durationMs: Date.now() - started, usage: {} },
+      let probeCostUsd: number | undefined;
+      // `usage` is what the agent had spent when the run was blocked, when Claude Code reported it.
+      const blocked = (detail: string, artifacts: Record<string, string> = {}, usage: AgentUsage = {}): AgentRun => ({
+        outcome: { completed: false, detail, durationMs: Date.now() - started, usage: withProbeCost(usage, probeCostUsd) },
         artifacts
       });
       try {
         // The baseline is read from an empty directory, so the arm's own skills are not in it.
         const baseline = await baselineSkills(options, join(scratch, "probe-config"), scratch);
-        if (typeof baseline === "string") return blocked(baseline);
+        probeCostUsd = baseline.costUsd;
+        if ("problem" in baseline) return blocked(baseline.problem);
 
         const run = await exec(
           command(options, ["--permission-mode", "dontAsk", "--allowedTools", ALLOWED_TOOLS.join(",")]),
@@ -232,16 +247,16 @@ export function claudeAgent(options: ClaudeOptions): Agent {
         if (init === null || result === null) {
           return blocked(`Claude Code printed no ${init === null ? "start-up" : "result"} event`, artifacts);
         }
-        const problems = contamination(init, baseline, options.expectedSkills);
-        if (problems.length > 0) return blocked(`not a clean run: ${problems.join("; ")}`, artifacts);
-        if (result.isError) return blocked(`Claude Code reported an error: ${result.text}`, artifacts);
+        const problems = contamination(init, baseline.skills, options.expectedSkills);
+        if (problems.length > 0) return blocked(`not a clean run: ${problems.join("; ")}`, artifacts, result.usage);
+        if (result.isError) return blocked(`Claude Code reported an error: ${result.text}`, artifacts, result.usage);
 
         return {
           outcome: {
             completed: true,
             detail: `model ${init.model}; ${result.permissionDenials} permission denial(s)`,
             durationMs: Date.now() - started,
-            usage: result.usage
+            usage: withProbeCost(result.usage, probeCostUsd)
           },
           artifacts
         };

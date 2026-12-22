@@ -152,7 +152,9 @@ async function run(args: string[]): Promise<number> {
         resultsDir: RESULTS_DIR,
         ...(armDir === undefined ? {} : { armDir })
       });
-      const cost = record.agentOutcome.usage.costUsd;
+      const { costUsd, probeCostUsd } = record.agentOutcome.usage;
+      // The probe is charged like the run, so both count towards the limit, and a blocked run can have spent money too.
+      const cost = costUsd === undefined && probeCostUsd === undefined ? undefined : (costUsd ?? 0) + (probeCostUsd ?? 0);
       spentUsd += cost ?? 0;
       console.log(`${id} run ${index}/${runs}: ${record.verdict}${cost === undefined ? "" : ` (${cost.toFixed(2)} USD)`}`);
       if (record.verdict === "blocked") console.log(`  no verdict: ${record.agentOutcome.detail}`);
