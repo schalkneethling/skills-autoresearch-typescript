@@ -108,10 +108,12 @@ The failure log names the checks a held-out run failed and leaves out the detail
 | `no-inferrable-annotation` | `const name: string = "a"`: an annotation the literal already implies. |
 | `no-ts-ignore` | `@ts-ignore` and `@ts-nocheck`, with or without a reason. |
 | `ts-expect-error-needs-reason` | `@ts-expect-error` with no reason after it. |
-| `suppression-needs-reason` | An `ast-grep-ignore` comment that does not name a rule and give a reason. |
+| `suppression-needs-reason` | An `ast-grep-ignore`, `oxlint-disable` or `eslint-disable` comment, including the `-line` and `-next-line` forms, that does not name a rule and give a reason. |
 | `switch-default-hides-new-cases` | Warning only: a `default` branch with no `never` check or `throw`. |
 
 A rule may be silenced on one line, but only with a reason: `// ast-grep-ignore: <rule-id> -- <reason>`. A comment cannot silence `suppression-needs-reason` for itself.
+
+The same holds for a rule that oxlint or ESLint checks: `// oxlint-disable-next-line <rule> -- <reason>`. Neither linter asks for the reason by default, so `suppression-needs-reason` does. It accepts `oxlint-enable` and `eslint-enable` as they are, because they turn checks back on.
 
 The rules need neither the runner nor a model to run, so continuous integration (CI) can run them. [Use the skill and the rules in your project](#use-the-skill-and-the-rules-in-your-project) gives the steps.
 
