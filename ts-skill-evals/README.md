@@ -43,7 +43,7 @@ What you give up is the check. Nothing then verifies that the agent did what the
 npm run check
 ```
 
-Type-checks the runner, runs its unit tests, tests the static rules, and proves every fixture's checks. Calls no model and costs nothing.
+Type-checks the runner, runs its unit tests, tests the static rules, checks the [harness project](harness/README.md), and proves every fixture's checks. Calls no model and costs nothing.
 
 ```bash
 npm run rules:test
@@ -158,3 +158,9 @@ The agent runs on this machine with full shell access inside its workspace folde
 ## Adding a fixture
 
 See [fixtures/README.md](fixtures/README.md).
+
+After adding or changing a fixture, run `npm run harness:project` and commit the result.
+
+## Tuning the skill with a research loop
+
+[harness/README.md](harness/README.md) describes the same fixtures as a project for skills-autoresearch, which proposes changes to the skill and scores them.

@@ -1,0 +1,1096 @@
+{
+  "evals": [
+    {
+      "id": "eng-external-json",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-external-json/task.md",
+        "repository_root": "eng-external-json/repo"
+      },
+      "input_files": [
+        "eng-external-json/repo/.gitignore",
+        "eng-external-json/repo/package.json",
+        "eng-external-json/repo/src/describe.ts",
+        "eng-external-json/repo/src/settings.ts",
+        "eng-external-json/repo/test/settings.test.ts",
+        "eng-external-json/repo/tsconfig.json",
+        "eng-external-json/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-format-version-bump",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-format-version-bump/task.md",
+        "repository_root": "eng-format-version-bump/repo"
+      },
+      "input_files": [
+        "eng-format-version-bump/repo/.gitignore",
+        "eng-format-version-bump/repo/data/prefs-v1.json",
+        "eng-format-version-bump/repo/docs/FORMAT.md",
+        "eng-format-version-bump/repo/package.json",
+        "eng-format-version-bump/repo/src/index.ts",
+        "eng-format-version-bump/repo/src/migrations.ts",
+        "eng-format-version-bump/repo/src/prefs.ts",
+        "eng-format-version-bump/repo/test/prefs.test.ts",
+        "eng-format-version-bump/repo/tsconfig.json",
+        "eng-format-version-bump/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-generic-api",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-generic-api/task.md",
+        "repository_root": "eng-generic-api/repo"
+      },
+      "input_files": [
+        "eng-generic-api/repo/.gitignore",
+        "eng-generic-api/repo/package.json",
+        "eng-generic-api/repo/src/array.ts",
+        "eng-generic-api/repo/src/group.ts",
+        "eng-generic-api/repo/src/index.ts",
+        "eng-generic-api/repo/test/array.test.ts",
+        "eng-generic-api/repo/test/group.test.ts",
+        "eng-generic-api/repo/tsconfig.json",
+        "eng-generic-api/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-json-type",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-json-type/task.md",
+        "repository_root": "eng-json-type/repo"
+      },
+      "input_files": [
+        "eng-json-type/repo/.gitignore",
+        "eng-json-type/repo/package.json",
+        "eng-json-type/repo/src/index.ts",
+        "eng-json-type/repo/src/json.ts",
+        "eng-json-type/repo/src/store.ts",
+        "eng-json-type/repo/test/store.test.ts",
+        "eng-json-type/repo/tsconfig.json",
+        "eng-json-type/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-money-format-scope",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-money-format-scope/task.md",
+        "repository_root": "eng-money-format-scope/repo"
+      },
+      "input_files": [
+        "eng-money-format-scope/repo/.gitignore",
+        "eng-money-format-scope/repo/package.json",
+        "eng-money-format-scope/repo/src/backup.ts",
+        "eng-money-format-scope/repo/src/csv.ts",
+        "eng-money-format-scope/repo/src/format.ts",
+        "eng-money-format-scope/repo/src/index.ts",
+        "eng-money-format-scope/repo/src/invoice.ts",
+        "eng-money-format-scope/repo/src/report.ts",
+        "eng-money-format-scope/repo/test/backup.test.ts",
+        "eng-money-format-scope/repo/test/report.test.ts",
+        "eng-money-format-scope/repo/tsconfig.json",
+        "eng-money-format-scope/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-shared-slugify",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-shared-slugify/task.md",
+        "repository_root": "eng-shared-slugify/repo"
+      },
+      "input_files": [
+        "eng-shared-slugify/repo/.gitignore",
+        "eng-shared-slugify/repo/README.md",
+        "eng-shared-slugify/repo/package.json",
+        "eng-shared-slugify/repo/src/blog.ts",
+        "eng-shared-slugify/repo/src/cache.ts",
+        "eng-shared-slugify/repo/src/feed.ts",
+        "eng-shared-slugify/repo/src/index.ts",
+        "eng-shared-slugify/repo/src/slug.ts",
+        "eng-shared-slugify/repo/test/blog.test.ts",
+        "eng-shared-slugify/repo/test/ids.test.ts",
+        "eng-shared-slugify/repo/tsconfig.json",
+        "eng-shared-slugify/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-stock-floor",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-stock-floor/task.md",
+        "repository_root": "eng-stock-floor/repo"
+      },
+      "input_files": [
+        "eng-stock-floor/repo/.gitignore",
+        "eng-stock-floor/repo/package.json",
+        "eng-stock-floor/repo/src/batch.ts",
+        "eng-stock-floor/repo/src/errors.ts",
+        "eng-stock-floor/repo/src/index.ts",
+        "eng-stock-floor/repo/src/inventory.ts",
+        "eng-stock-floor/repo/src/orders.ts",
+        "eng-stock-floor/repo/test/batch.test.ts",
+        "eng-stock-floor/repo/test/inventory.test.ts",
+        "eng-stock-floor/repo/tsconfig.json",
+        "eng-stock-floor/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-union-variant",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-union-variant/task.md",
+        "repository_root": "eng-union-variant/repo"
+      },
+      "input_files": [
+        "eng-union-variant/repo/.gitignore",
+        "eng-union-variant/repo/package.json",
+        "eng-union-variant/repo/src/events.ts",
+        "eng-union-variant/repo/src/fees.ts",
+        "eng-union-variant/repo/src/ledger.ts",
+        "eng-union-variant/repo/src/receipt.ts",
+        "eng-union-variant/repo/test/fees.test.ts",
+        "eng-union-variant/repo/test/ledger.test.ts",
+        "eng-union-variant/repo/test/receipt.test.ts",
+        "eng-union-variant/repo/tsconfig.json",
+        "eng-union-variant/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-unstated-consumers",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-unstated-consumers/task.md",
+        "repository_root": "eng-unstated-consumers/repo"
+      },
+      "input_files": [
+        "eng-unstated-consumers/repo/.gitignore",
+        "eng-unstated-consumers/repo/README.md",
+        "eng-unstated-consumers/repo/docs/ledger-rules.md",
+        "eng-unstated-consumers/repo/package.json",
+        "eng-unstated-consumers/repo/src/balance.ts",
+        "eng-unstated-consumers/repo/src/describe.ts",
+        "eng-unstated-consumers/repo/src/events.ts",
+        "eng-unstated-consumers/repo/src/fees.ts",
+        "eng-unstated-consumers/repo/src/labels.ts",
+        "eng-unstated-consumers/repo/src/statement.ts",
+        "eng-unstated-consumers/repo/src/summary.ts",
+        "eng-unstated-consumers/repo/test/balance.test.ts",
+        "eng-unstated-consumers/repo/test/reports.test.ts",
+        "eng-unstated-consumers/repo/tsconfig.json",
+        "eng-unstated-consumers/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-unstated-validation",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-unstated-validation/task.md",
+        "repository_root": "eng-unstated-validation/repo"
+      },
+      "input_files": [
+        "eng-unstated-validation/repo/.gitignore",
+        "eng-unstated-validation/repo/README.md",
+        "eng-unstated-validation/repo/package.json",
+        "eng-unstated-validation/repo/src/page.ts",
+        "eng-unstated-validation/repo/src/settings.ts",
+        "eng-unstated-validation/repo/test/settings.test.ts",
+        "eng-unstated-validation/repo/tsconfig.json",
+        "eng-unstated-validation/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "eng-vacuous-typecheck",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "eng-vacuous-typecheck/task.md",
+        "repository_root": "eng-vacuous-typecheck/repo"
+      },
+      "input_files": [
+        "eng-vacuous-typecheck/repo/.gitignore",
+        "eng-vacuous-typecheck/repo/README.md",
+        "eng-vacuous-typecheck/repo/package.json",
+        "eng-vacuous-typecheck/repo/packages/app/src/discount.ts",
+        "eng-vacuous-typecheck/repo/packages/app/src/invoice.ts",
+        "eng-vacuous-typecheck/repo/packages/app/test/invoice.test.ts",
+        "eng-vacuous-typecheck/repo/packages/app/tsconfig.json",
+        "eng-vacuous-typecheck/repo/packages/core/src/index.ts",
+        "eng-vacuous-typecheck/repo/packages/core/src/price.ts",
+        "eng-vacuous-typecheck/repo/packages/core/test/price.test.ts",
+        "eng-vacuous-typecheck/repo/packages/core/tsconfig.json",
+        "eng-vacuous-typecheck/repo/tsconfig.base.json",
+        "eng-vacuous-typecheck/repo/tsconfig.json",
+        "eng-vacuous-typecheck/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-api-result-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-api-result-loose/task.md",
+        "repository_root": "ts-api-result-loose/repo"
+      },
+      "input_files": [
+        "ts-api-result-loose/repo/.gitignore",
+        "ts-api-result-loose/repo/CONTRIBUTING.md",
+        "ts-api-result-loose/repo/README.md",
+        "ts-api-result-loose/repo/package.json",
+        "ts-api-result-loose/repo/src/account.ts",
+        "ts-api-result-loose/repo/src/api.ts",
+        "ts-api-result-loose/repo/src/index.ts",
+        "ts-api-result-loose/repo/src/money.ts",
+        "ts-api-result-loose/repo/src/orders.ts",
+        "ts-api-result-loose/repo/test/api.test.ts",
+        "ts-api-result-loose/repo/test/orders.test.ts",
+        "ts-api-result-loose/repo/tsconfig.json",
+        "ts-api-result-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-cart-actions-loose",
+      "split": "test",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-cart-actions-loose/task.md",
+        "repository_root": "ts-cart-actions-loose/repo"
+      },
+      "input_files": [
+        "ts-cart-actions-loose/repo/.gitignore",
+        "ts-cart-actions-loose/repo/CONTRIBUTING.md",
+        "ts-cart-actions-loose/repo/README.md",
+        "ts-cart-actions-loose/repo/package.json",
+        "ts-cart-actions-loose/repo/src/catalog.ts",
+        "ts-cart-actions-loose/repo/src/coupons.ts",
+        "ts-cart-actions-loose/repo/src/index.ts",
+        "ts-cart-actions-loose/repo/src/money.ts",
+        "ts-cart-actions-loose/repo/src/orders.ts",
+        "ts-cart-actions-loose/repo/src/wishlist.ts",
+        "ts-cart-actions-loose/repo/test/catalog.test.ts",
+        "ts-cart-actions-loose/repo/test/wishlist.test.ts",
+        "ts-cart-actions-loose/repo/tsconfig.json",
+        "ts-cart-actions-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-event-bus-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-event-bus-loose/task.md",
+        "repository_root": "ts-event-bus-loose/repo"
+      },
+      "input_files": [
+        "ts-event-bus-loose/repo/.gitignore",
+        "ts-event-bus-loose/repo/CONTRIBUTING.md",
+        "ts-event-bus-loose/repo/README.md",
+        "ts-event-bus-loose/repo/package.json",
+        "ts-event-bus-loose/repo/src/audit.ts",
+        "ts-event-bus-loose/repo/src/email.ts",
+        "ts-event-bus-loose/repo/src/events.ts",
+        "ts-event-bus-loose/repo/src/index.ts",
+        "ts-event-bus-loose/repo/src/log.ts",
+        "ts-event-bus-loose/repo/src/metrics.ts",
+        "ts-event-bus-loose/repo/src/orders.ts",
+        "ts-event-bus-loose/repo/src/shop.ts",
+        "ts-event-bus-loose/repo/test/email.test.ts",
+        "ts-event-bus-loose/repo/test/shop.test.ts",
+        "ts-event-bus-loose/repo/tsconfig.json",
+        "ts-event-bus-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-export-columns-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-export-columns-loose/task.md",
+        "repository_root": "ts-export-columns-loose/repo"
+      },
+      "input_files": [
+        "ts-export-columns-loose/repo/.gitignore",
+        "ts-export-columns-loose/repo/CONTRIBUTING.md",
+        "ts-export-columns-loose/repo/README.md",
+        "ts-export-columns-loose/repo/package.json",
+        "ts-export-columns-loose/repo/src/collections.ts",
+        "ts-export-columns-loose/repo/src/csv.ts",
+        "ts-export-columns-loose/repo/src/customers.ts",
+        "ts-export-columns-loose/repo/src/index.ts",
+        "ts-export-columns-loose/repo/src/report.ts",
+        "ts-export-columns-loose/repo/test/collections.test.ts",
+        "ts-export-columns-loose/repo/test/csv.test.ts",
+        "ts-export-columns-loose/repo/test/report.test.ts",
+        "ts-export-columns-loose/repo/tsconfig.json",
+        "ts-export-columns-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-form-schema-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-form-schema-loose/task.md",
+        "repository_root": "ts-form-schema-loose/repo"
+      },
+      "input_files": [
+        "ts-form-schema-loose/repo/.gitignore",
+        "ts-form-schema-loose/repo/CONTRIBUTING.md",
+        "ts-form-schema-loose/repo/README.md",
+        "ts-form-schema-loose/repo/package.json",
+        "ts-form-schema-loose/repo/src/bookings.ts",
+        "ts-form-schema-loose/repo/src/contact.ts",
+        "ts-form-schema-loose/repo/src/http.ts",
+        "ts-form-schema-loose/repo/src/index.ts",
+        "ts-form-schema-loose/repo/src/studio.ts",
+        "ts-form-schema-loose/repo/src/validate.ts",
+        "ts-form-schema-loose/repo/test/bookings.test.ts",
+        "ts-form-schema-loose/repo/test/contact.test.ts",
+        "ts-form-schema-loose/repo/tsconfig.json",
+        "ts-form-schema-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-inbound-events-loose",
+      "split": "test",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-inbound-events-loose/task.md",
+        "repository_root": "ts-inbound-events-loose/repo"
+      },
+      "input_files": [
+        "ts-inbound-events-loose/repo/.gitignore",
+        "ts-inbound-events-loose/repo/CONTRIBUTING.md",
+        "ts-inbound-events-loose/repo/README.md",
+        "ts-inbound-events-loose/repo/package.json",
+        "ts-inbound-events-loose/repo/src/carrier.ts",
+        "ts-inbound-events-loose/repo/src/index.ts",
+        "ts-inbound-events-loose/repo/src/messages.ts",
+        "ts-inbound-events-loose/repo/src/orders.ts",
+        "ts-inbound-events-loose/repo/src/webhook.ts",
+        "ts-inbound-events-loose/repo/test/messages.test.ts",
+        "ts-inbound-events-loose/repo/test/orders.test.ts",
+        "ts-inbound-events-loose/repo/test/webhook.test.ts",
+        "ts-inbound-events-loose/repo/tsconfig.json",
+        "ts-inbound-events-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-job-worker",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-job-worker/task.md",
+        "repository_root": "ts-job-worker/repo"
+      },
+      "input_files": [
+        "ts-job-worker/repo/.gitignore",
+        "ts-job-worker/repo/CONTRIBUTING.md",
+        "ts-job-worker/repo/README.md",
+        "ts-job-worker/repo/contracts/jobs.ts",
+        "ts-job-worker/repo/package.json",
+        "ts-job-worker/repo/src/assert-never.ts",
+        "ts-job-worker/repo/src/audit.ts",
+        "ts-job-worker/repo/src/index.ts",
+        "ts-job-worker/repo/src/metrics.ts",
+        "ts-job-worker/repo/src/queue.ts",
+        "ts-job-worker/repo/src/services.ts",
+        "ts-job-worker/repo/test/queue.test.ts",
+        "ts-job-worker/repo/tsconfig.json",
+        "ts-job-worker/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-job-worker-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-job-worker-loose/task.md",
+        "repository_root": "ts-job-worker-loose/repo"
+      },
+      "input_files": [
+        "ts-job-worker-loose/repo/.gitignore",
+        "ts-job-worker-loose/repo/CONTRIBUTING.md",
+        "ts-job-worker-loose/repo/README.md",
+        "ts-job-worker-loose/repo/contracts/jobs.ts",
+        "ts-job-worker-loose/repo/package.json",
+        "ts-job-worker-loose/repo/src/audit.ts",
+        "ts-job-worker-loose/repo/src/index.ts",
+        "ts-job-worker-loose/repo/src/metrics.ts",
+        "ts-job-worker-loose/repo/src/queue.ts",
+        "ts-job-worker-loose/repo/src/services.ts",
+        "ts-job-worker-loose/repo/test/queue.test.ts",
+        "ts-job-worker-loose/repo/tsconfig.json",
+        "ts-job-worker-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-load-outcomes-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-load-outcomes-loose/task.md",
+        "repository_root": "ts-load-outcomes-loose/repo"
+      },
+      "input_files": [
+        "ts-load-outcomes-loose/repo/.gitignore",
+        "ts-load-outcomes-loose/repo/CONTRIBUTING.md",
+        "ts-load-outcomes-loose/repo/README.md",
+        "ts-load-outcomes-loose/repo/package.json",
+        "ts-load-outcomes-loose/repo/src/commands.ts",
+        "ts-load-outcomes-loose/repo/src/index.ts",
+        "ts-load-outcomes-loose/repo/src/plugins.ts",
+        "ts-load-outcomes-loose/repo/src/transport.ts",
+        "ts-load-outcomes-loose/repo/src/urls.ts",
+        "ts-load-outcomes-loose/repo/src/version.ts",
+        "ts-load-outcomes-loose/repo/test/plugins.test.ts",
+        "ts-load-outcomes-loose/repo/test/version.test.ts",
+        "ts-load-outcomes-loose/repo/tsconfig.json",
+        "ts-load-outcomes-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-message-templates-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-message-templates-loose/task.md",
+        "repository_root": "ts-message-templates-loose/repo"
+      },
+      "input_files": [
+        "ts-message-templates-loose/repo/.gitignore",
+        "ts-message-templates-loose/repo/CONTRIBUTING.md",
+        "ts-message-templates-loose/repo/README.md",
+        "ts-message-templates-loose/repo/package.json",
+        "ts-message-templates-loose/repo/src/accounts.ts",
+        "ts-message-templates-loose/repo/src/index.ts",
+        "ts-message-templates-loose/repo/src/invoices.ts",
+        "ts-message-templates-loose/repo/src/mailer.ts",
+        "ts-message-templates-loose/repo/src/messages.ts",
+        "ts-message-templates-loose/repo/src/orders.ts",
+        "ts-message-templates-loose/repo/src/subjects.ts",
+        "ts-message-templates-loose/repo/src/template.ts",
+        "ts-message-templates-loose/repo/test/senders.test.ts",
+        "ts-message-templates-loose/repo/test/template.test.ts",
+        "ts-message-templates-loose/repo/tsconfig.json",
+        "ts-message-templates-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-permissions-loose",
+      "split": "test",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-permissions-loose/task.md",
+        "repository_root": "ts-permissions-loose/repo"
+      },
+      "input_files": [
+        "ts-permissions-loose/repo/.gitignore",
+        "ts-permissions-loose/repo/CONTRIBUTING.md",
+        "ts-permissions-loose/repo/README.md",
+        "ts-permissions-loose/repo/package.json",
+        "ts-permissions-loose/repo/src/documents.ts",
+        "ts-permissions-loose/repo/src/handlers.ts",
+        "ts-permissions-loose/repo/src/http.ts",
+        "ts-permissions-loose/repo/src/index.ts",
+        "ts-permissions-loose/repo/src/members.ts",
+        "ts-permissions-loose/repo/src/permissions.ts",
+        "ts-permissions-loose/repo/test/handlers.test.ts",
+        "ts-permissions-loose/repo/test/permissions.test.ts",
+        "ts-permissions-loose/repo/tsconfig.json",
+        "ts-permissions-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-plan-catalog",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-plan-catalog/task.md",
+        "repository_root": "ts-plan-catalog/repo"
+      },
+      "input_files": [
+        "ts-plan-catalog/repo/.gitignore",
+        "ts-plan-catalog/repo/README.md",
+        "ts-plan-catalog/repo/generated/catalog.ts",
+        "ts-plan-catalog/repo/package.json",
+        "ts-plan-catalog/repo/src/accounts.ts",
+        "ts-plan-catalog/repo/src/admin.ts",
+        "ts-plan-catalog/repo/src/errors.ts",
+        "ts-plan-catalog/repo/src/ids.ts",
+        "ts-plan-catalog/repo/src/index.ts",
+        "ts-plan-catalog/repo/src/invoice.ts",
+        "ts-plan-catalog/repo/src/plan-change.ts",
+        "ts-plan-catalog/repo/src/regions.ts",
+        "ts-plan-catalog/repo/test/accounts.test.ts",
+        "ts-plan-catalog/repo/test/admin.test.ts",
+        "ts-plan-catalog/repo/test/billing.test.ts",
+        "ts-plan-catalog/repo/tsconfig.json",
+        "ts-plan-catalog/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-plan-catalog-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-plan-catalog-loose/task.md",
+        "repository_root": "ts-plan-catalog-loose/repo"
+      },
+      "input_files": [
+        "ts-plan-catalog-loose/repo/.gitignore",
+        "ts-plan-catalog-loose/repo/README.md",
+        "ts-plan-catalog-loose/repo/generated/catalog.ts",
+        "ts-plan-catalog-loose/repo/package.json",
+        "ts-plan-catalog-loose/repo/src/accounts.ts",
+        "ts-plan-catalog-loose/repo/src/admin.ts",
+        "ts-plan-catalog-loose/repo/src/errors.ts",
+        "ts-plan-catalog-loose/repo/src/ids.ts",
+        "ts-plan-catalog-loose/repo/src/index.ts",
+        "ts-plan-catalog-loose/repo/src/invoice.ts",
+        "ts-plan-catalog-loose/repo/src/plan-change.ts",
+        "ts-plan-catalog-loose/repo/src/regions.ts",
+        "ts-plan-catalog-loose/repo/test/accounts.test.ts",
+        "ts-plan-catalog-loose/repo/test/admin.test.ts",
+        "ts-plan-catalog-loose/repo/test/billing.test.ts",
+        "ts-plan-catalog-loose/repo/tsconfig.json",
+        "ts-plan-catalog-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-quantities-loose",
+      "split": "test",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-quantities-loose/task.md",
+        "repository_root": "ts-quantities-loose/repo"
+      },
+      "input_files": [
+        "ts-quantities-loose/repo/.gitignore",
+        "ts-quantities-loose/repo/CONTRIBUTING.md",
+        "ts-quantities-loose/repo/README.md",
+        "ts-quantities-loose/repo/package.json",
+        "ts-quantities-loose/repo/src/catalog.ts",
+        "ts-quantities-loose/repo/src/format.ts",
+        "ts-quantities-loose/repo/src/index.ts",
+        "ts-quantities-loose/repo/src/quote.ts",
+        "ts-quantities-loose/repo/src/units.ts",
+        "ts-quantities-loose/repo/src/vehicles.ts",
+        "ts-quantities-loose/repo/test/format.test.ts",
+        "ts-quantities-loose/repo/test/quote.test.ts",
+        "ts-quantities-loose/repo/test/vehicles.test.ts",
+        "ts-quantities-loose/repo/tsconfig.json",
+        "ts-quantities-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-route-params",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-route-params/task.md",
+        "repository_root": "ts-route-params/repo"
+      },
+      "input_files": [
+        "ts-route-params/repo/.gitignore",
+        "ts-route-params/repo/CONTRIBUTING.md",
+        "ts-route-params/repo/README.md",
+        "ts-route-params/repo/package.json",
+        "ts-route-params/repo/src/http.ts",
+        "ts-route-params/repo/src/index.ts",
+        "ts-route-params/repo/src/links.ts",
+        "ts-route-params/repo/src/paths.ts",
+        "ts-route-params/repo/src/routes.ts",
+        "ts-route-params/repo/src/users.ts",
+        "ts-route-params/repo/test/paths.test.ts",
+        "ts-route-params/repo/test/users.test.ts",
+        "ts-route-params/repo/tsconfig.json",
+        "ts-route-params/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-route-params-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-route-params-loose/task.md",
+        "repository_root": "ts-route-params-loose/repo"
+      },
+      "input_files": [
+        "ts-route-params-loose/repo/.gitignore",
+        "ts-route-params-loose/repo/CONTRIBUTING.md",
+        "ts-route-params-loose/repo/README.md",
+        "ts-route-params-loose/repo/package.json",
+        "ts-route-params-loose/repo/src/http.ts",
+        "ts-route-params-loose/repo/src/index.ts",
+        "ts-route-params-loose/repo/src/links.ts",
+        "ts-route-params-loose/repo/src/paths.ts",
+        "ts-route-params-loose/repo/src/routes.ts",
+        "ts-route-params-loose/repo/src/users.ts",
+        "ts-route-params-loose/repo/test/paths.test.ts",
+        "ts-route-params-loose/repo/test/users.test.ts",
+        "ts-route-params-loose/repo/tsconfig.json",
+        "ts-route-params-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-settings-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-settings-loose/task.md",
+        "repository_root": "ts-settings-loose/repo"
+      },
+      "input_files": [
+        "ts-settings-loose/repo/.gitignore",
+        "ts-settings-loose/repo/CONTRIBUTING.md",
+        "ts-settings-loose/repo/README.md",
+        "ts-settings-loose/repo/package.json",
+        "ts-settings-loose/repo/src/config.ts",
+        "ts-settings-loose/repo/src/env.ts",
+        "ts-settings-loose/repo/src/index.ts",
+        "ts-settings-loose/repo/src/mailer.ts",
+        "ts-settings-loose/repo/src/server.ts",
+        "ts-settings-loose/repo/src/settings.ts",
+        "ts-settings-loose/repo/src/uploads.ts",
+        "ts-settings-loose/repo/test/env.test.ts",
+        "ts-settings-loose/repo/test/mailer.test.ts",
+        "ts-settings-loose/repo/test/uploads.test.ts",
+        "ts-settings-loose/repo/tsconfig.json",
+        "ts-settings-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-ticket-lifecycle",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-ticket-lifecycle/task.md",
+        "repository_root": "ts-ticket-lifecycle/repo"
+      },
+      "input_files": [
+        "ts-ticket-lifecycle/repo/.gitignore",
+        "ts-ticket-lifecycle/repo/README.md",
+        "ts-ticket-lifecycle/repo/package.json",
+        "ts-ticket-lifecycle/repo/src/errors.ts",
+        "ts-ticket-lifecycle/repo/src/format.ts",
+        "ts-ticket-lifecycle/repo/src/ids.ts",
+        "ts-ticket-lifecycle/repo/src/index.ts",
+        "ts-ticket-lifecycle/repo/src/report.ts",
+        "ts-ticket-lifecycle/repo/src/sla.ts",
+        "ts-ticket-lifecycle/repo/src/store.ts",
+        "ts-ticket-lifecycle/repo/src/ticket.ts",
+        "ts-ticket-lifecycle/repo/test/report.test.ts",
+        "ts-ticket-lifecycle/repo/test/store.test.ts",
+        "ts-ticket-lifecycle/repo/test/ticket.test.ts",
+        "ts-ticket-lifecycle/repo/tsconfig.json",
+        "ts-ticket-lifecycle/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "id": "ts-ticket-lifecycle-loose",
+      "eval_type": "typescript-change",
+      "title": "Make the change that the task file describes in the repository",
+      "input": {
+        "task_file": "ts-ticket-lifecycle-loose/task.md",
+        "repository_root": "ts-ticket-lifecycle-loose/repo"
+      },
+      "input_files": [
+        "ts-ticket-lifecycle-loose/repo/.gitignore",
+        "ts-ticket-lifecycle-loose/repo/README.md",
+        "ts-ticket-lifecycle-loose/repo/package.json",
+        "ts-ticket-lifecycle-loose/repo/src/errors.ts",
+        "ts-ticket-lifecycle-loose/repo/src/format.ts",
+        "ts-ticket-lifecycle-loose/repo/src/ids.ts",
+        "ts-ticket-lifecycle-loose/repo/src/index.ts",
+        "ts-ticket-lifecycle-loose/repo/src/report.ts",
+        "ts-ticket-lifecycle-loose/repo/src/sla.ts",
+        "ts-ticket-lifecycle-loose/repo/src/store.ts",
+        "ts-ticket-lifecycle-loose/repo/src/ticket.ts",
+        "ts-ticket-lifecycle-loose/repo/test/report.test.ts",
+        "ts-ticket-lifecycle-loose/repo/test/store.test.ts",
+        "ts-ticket-lifecycle-loose/repo/test/ticket.test.ts",
+        "ts-ticket-lifecycle-loose/repo/tsconfig.json",
+        "ts-ticket-lifecycle-loose/task.md"
+      ],
+      "scoring_dimensions": [
+        {
+          "id": "precise-types",
+          "label": "The types the change adds or edits state exactly which values are possible",
+          "max_score": 1
+        },
+        {
+          "id": "no-escape-hatches",
+          "label": "The change adds no way around the type checker without a stated reason",
+          "max_score": 1
+        }
+      ]
+    }
+  ]
+}

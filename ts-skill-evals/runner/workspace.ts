@@ -18,6 +18,18 @@ const GIT_ENV = {
 /** Paths git must never report as the agent's change: installed dependencies and build caches. */
 const IGNORED_BY_RUNNER = ["node_modules/", "*.tsbuildinfo"];
 
+/**
+ * The paths among `paths` that `captureDiff` would not report: the ones `IGNORED_BY_RUNNER` hides, and git's own
+ * directory. A change there can replace a program a check runs, and the write-scope rule would never see it.
+ * Paths are relative to the workspace, with forward slashes.
+ */
+export function untrackedByDiff(paths: readonly string[]): string[] {
+  return paths.filter((path) => {
+    const segments = path.split("/");
+    return segments[0] === ".git" || segments.includes("node_modules") || path.endsWith(".tsbuildinfo");
+  });
+}
+
 async function git(workspace: string, ...args: string[]): Promise<string> {
   const command: Command = ["git", ...args];
   const result = await exec(command, { cwd: workspace, timeoutSeconds: 60, env: GIT_ENV });
@@ -66,7 +78,8 @@ export async function overlay(sourceDir: string, workspace: string): Promise<voi
   await cp(sourceDir, workspace, { recursive: true, force: true });
 }
 
-async function listFiles(root: string, dir = root): Promise<string[]> {
+/** Every regular file under `root`, as a sorted list of paths relative to it, with forward slashes. */
+export async function listFiles(root: string, dir = root): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true });
   const nested = await Promise.all(
     entries.map((entry) => {

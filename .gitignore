@@ -4,6 +4,10 @@ node_modules/
 # run records written by the runner
 results/
 
+# what the skills-autoresearch harness writes into its project during a run
+ts-skill-evals/harness/project/workspace/
+ts-skill-evals/harness/project/reference/
+
 # read-only clones of upstream skill repositories
 snapshots/
 
