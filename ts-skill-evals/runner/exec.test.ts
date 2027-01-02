@@ -18,3 +18,10 @@ test("extra variables are added to the child's environment", () => {
     CLAUDE_CONFIG_DIR: "/tmp/config"
   });
 });
+
+test("a child process never inherits Node's test-runner context", () => {
+  // With it set, a `node --test` check reports to the outer runner and exits with 0 even when a test fails.
+  const inTestRunner = { PATH: "/bin", NODE_TEST_CONTEXT: "child-v8" };
+  assert.deepEqual(childEnv(inTestRunner, {}), { PATH: "/bin" });
+  assert.deepEqual(childEnv(inTestRunner, { inheritCredentials: true }), { PATH: "/bin" });
+});

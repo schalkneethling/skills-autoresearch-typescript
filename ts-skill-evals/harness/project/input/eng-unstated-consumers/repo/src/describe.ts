@@ -1,0 +1,17 @@
+import type { LedgerEvent } from "./events.ts";
+
+function formatCents(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}
+
+/** The statement line for an event. */
+export function describeEvent(event: LedgerEvent): string {
+  switch (event.kind) {
+    case "charge":
+      return `Charge ${event.id}: ${formatCents(event.amount)}`;
+    case "payout":
+      return `Payout to ${event.destination}: ${formatCents(event.amount)}`;
+    default:
+      return "unknown event";
+  }
+}

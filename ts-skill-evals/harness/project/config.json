@@ -1,0 +1,40 @@
+{
+  "skill_name": "typescript-types",
+  "topic_group": "typescript",
+  "origin_skill": "../../arms/typescript-types/.claude/skills/typescript-types",
+  "target_score": 0.9,
+  "max_iterations": 3,
+  "max_concurrency": 3,
+  "models": {
+    "producer": {
+      "provider": "anthropic",
+      "name": "claude-haiku-4-5"
+    },
+    "judge": {
+      "provider": "anthropic",
+      "name": "claude-sonnet-4-6"
+    },
+    "researcher": {
+      "provider": "anthropic",
+      "name": "claude-sonnet-4-6"
+    }
+  },
+  "roles": {
+    "judge": "eval-judge",
+    "skill_builder": "skill-builder"
+  },
+  "verifier": {
+    "command": ["node", "../verify.ts"],
+    "timeout_seconds": 900,
+    "failed_score_cap": 0,
+    "show_output_to_researcher": false
+  },
+  "tracks": [
+    {
+      "id": "change",
+      "eval_type": "typescript-change",
+      "role": "task-producer",
+      "target_skill": "typescript-types"
+    }
+  ]
+}

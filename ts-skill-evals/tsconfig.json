@@ -15,5 +15,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["runner/**/*.ts", "static-rules/scripts/**/*.ts"]
+  "include": ["runner/**/*.ts", "static-rules/scripts/**/*.ts", "harness/*.ts", "harness/e2e/*.ts"]
 }
