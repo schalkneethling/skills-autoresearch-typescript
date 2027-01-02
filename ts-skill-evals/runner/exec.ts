@@ -35,14 +35,22 @@ function keepEnd(current: string, chunk: string): string {
 export const CREDENTIAL_VARIABLES = ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"] as const;
 
 /**
+ * Node sets this in every process that `node --test` starts. A `node --test` check that inherits it reports
+ * to the outer test runner and exits with 0 even when a test fails, so a failing check would read as a pass.
+ */
+const TEST_RUNNER_CONTEXT = "NODE_TEST_CONTEXT";
+
+/**
  * The environment a child process starts with. Fixture set-up and check commands run code the
- * fixture supplies, so they do not receive the credentials the runner was started with.
+ * fixture supplies, so they do not receive the credentials the runner was started with. No child
+ * receives Node's test-runner context, so a check gives the same verdict when the runner is started from a test.
  */
 export function childEnv(
   own: NodeJS.ProcessEnv,
   options: Pick<ExecOptions, "env" | "inheritCredentials">
 ): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...own };
+  delete env[TEST_RUNNER_CONTEXT];
   if (options.inheritCredentials !== true) {
     for (const name of CREDENTIAL_VARIABLES) delete env[name];
   }
